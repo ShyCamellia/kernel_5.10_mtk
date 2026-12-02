@@ -65,7 +65,7 @@ static bool __is_cp_guaranteed(struct page *page)
 	struct inode *inode;
 	struct f2fs_sb_info *sbi;
 
-	if (!mapping)
+	if (fscrypt_is_bounce_page(page))
 		return false;
 
 	inode = mapping->host;
@@ -163,8 +163,14 @@ static void f2fs_finish_read_bio(struct bio *bio, bool in_task)
 			CHP_BUG_ON(PageCont(page));
 #endif
 			if (bio->bi_status)
+<<<<<<< HEAD
 				f2fs_end_read_compressed_page(page, true, 0, in_task);
 			f2fs_put_page_dic(page,in_task);
+=======
+				f2fs_end_read_compressed_page(page, true, 0,
+							in_task);
+			f2fs_put_page_dic(page, in_task);
+>>>>>>> aosp/android12-5.10-lts
 			continue;
 		}
 
@@ -371,6 +377,12 @@ static void f2fs_post_read_work(struct work_struct *work)
 	if (ctx->enabled_steps & (STEP_DECOMPRESS | STEP_DECOMPRESS_FIXED_OUTPUT))
 		f2fs_handle_step_decompress(ctx, true);
 
+<<<<<<< HEAD
+=======
+	if (ctx->enabled_steps & STEP_DECOMPRESS)
+		f2fs_handle_step_decompress(ctx, true);
+
+>>>>>>> aosp/android12-5.10-lts
 	f2fs_verify_and_finish_bio(ctx->bio, true);
 }
 
@@ -392,14 +404,21 @@ static void f2fs_read_end_io(struct bio *bio)
 
 	if (ctx) {
 		unsigned int enabled_steps = ctx->enabled_steps &
+<<<<<<< HEAD
 					(STEP_DECRYPT | STEP_DECOMPRESS |
 					 STEP_DECOMPRESS_FIXED_OUTPUT);
+=======
+					(STEP_DECRYPT | STEP_DECOMPRESS);
+>>>>>>> aosp/android12-5.10-lts
 
 		/*
 		 * If we have only decompression step between decompression and
 		 * decrypt, we don't need post processing for this.
+<<<<<<< HEAD
 		 * fixed-output should not decompress in irq, since it needs to
 		 * do allocating and mapping.
+=======
+>>>>>>> aosp/android12-5.10-lts
 		 */
 		if (enabled_steps == STEP_DECOMPRESS &&
 				!f2fs_low_mem_mode(sbi)) {
@@ -458,16 +477,22 @@ static void f2fs_write_end_io(struct bio *bio)
 
 		f2fs_bug_on(sbi, page->mapping == NODE_MAPPING(sbi) &&
 					page->index != nid_of_node(page));
-
-		dec_page_count(sbi, type);
 		if (f2fs_in_warm_node_list(sbi, page))
 			f2fs_del_fsync_node_entry(sbi, page);
+
+		dec_page_count(sbi, type);
+
+		/*
+		 * we should access sbi before end_page_writeback() to
+		 * avoid racing w/ kill_f2fs_super()
+		 */
+		if (type == F2FS_WB_CP_DATA && !get_pages(sbi, type) &&
+				wq_has_sleeper(&sbi->cp_wait))
+			wake_up(&sbi->cp_wait);
+
 		clear_page_private_gcing(page);
 		end_page_writeback(page);
 	}
-	if (!get_pages(sbi, F2FS_WB_CP_DATA) &&
-				wq_has_sleeper(&sbi->cp_wait))
-		wake_up(&sbi->cp_wait);
 
 	bio_put(bio);
 }
@@ -1065,7 +1090,7 @@ alloc_new:
 	if (fio->io_wbc)
 		wbc_account_cgroup_owner(fio->io_wbc, fio->page, PAGE_SIZE);
 
-	inc_page_count(fio->sbi, WB_DATA_TYPE(page));
+	inc_page_count(fio->sbi, WB_DATA_TYPE(fio->page));
 
 	*fio->last_block = fio->new_blkaddr;
 	*fio->bio = bio;
@@ -1271,7 +1296,8 @@ int f2fs_reserve_new_blocks(struct dnode_of_data *dn, blkcnt_t count)
 
 	if (unlikely(is_inode_flag_set(dn->inode, FI_NO_ALLOC)))
 		return -EPERM;
-	if (unlikely((err = inc_valid_block_count(sbi, dn->inode, &count))))
+	err = inc_valid_block_count(sbi, dn->inode, &count, true);
+	if (unlikely(err))
 		return err;
 
 	trace_f2fs_reserve_new_blocks(dn->inode, dn->nid,
@@ -1542,7 +1568,7 @@ static int __allocate_data_block(struct dnode_of_data *dn, int seg_type)
 	if (dn->data_blkaddr != NULL_ADDR)
 		goto alloc;
 
-	if (unlikely((err = inc_valid_block_count(sbi, dn->inode, &count))))
+	if (unlikely((err = inc_valid_block_count(sbi, dn->inode, &count, true))))
 		return err;
 
 alloc:
@@ -2274,7 +2300,6 @@ static int f2fs_read_single_page(struct inode *inode, struct page *page,
 got_it:
 	if ((map->m_flags & F2FS_MAP_MAPPED)) {
 		block_nr = map->m_pblk + block_in_file - map->m_lblk;
-		SetPageMappedToDisk(page);
 
 		if (!PageUptodate(page) && (!PageSwapCache(page) &&
 					!cleancache_get_page(page))) {
@@ -2469,6 +2494,7 @@ skip_reading_dnode:
 		block_t blkaddr;
 		struct bio_post_read_ctx *ctx;
 
+<<<<<<< HEAD
 #ifdef CONFIG_F2FS_FS_COMPRESSION_FIXED_OUTPUT
 		if (!page) {
 			f2fs_bug_on(sbi, f2fs_compress_layout(inode) !=
@@ -2477,6 +2503,8 @@ skip_reading_dnode:
 		}
 #endif
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 		blkaddr = from_dnode ? data_blkaddr(dn.inode, dn.node_page,
 					dn.ofs_in_node + i + 1) :
 					ei.blk + i;
@@ -2839,6 +2867,7 @@ bool f2fs_should_update_outplace(struct inode *inode, struct f2fs_io_info *fio)
 		return true;
 	if (f2fs_is_atomic_file(inode))
 		return true;
+<<<<<<< HEAD
 	if (is_inode_flag_set(inode, FI_OPU_WRITE))
 		return true;
 	/* rewrite low ratio compress data w/ OPU to avoid fragmentation */
@@ -2851,6 +2880,8 @@ bool f2fs_should_update_outplace(struct inode *inode, struct f2fs_io_info *fio)
 		is_inode_flag_set(inode, FI_REVOKE_DEDUP))
 		return true;
 #endif
+=======
+>>>>>>> aosp/android12-5.10-lts
 
 	/* swap file is migrating in aligned write mode */
 	if (is_inode_flag_set(inode, FI_ALIGNED_WRITE))
@@ -2859,6 +2890,17 @@ bool f2fs_should_update_outplace(struct inode *inode, struct f2fs_io_info *fio)
 	if (is_inode_flag_set(inode, FI_OPU_WRITE))
 		return true;
 
+<<<<<<< HEAD
+=======
+	/*
+	 * rewrite low ratio compress data w/ OPU mode to avoid fragmentation.
+	 * If IO comes from compressed write path and fallback to raw write,
+	 * force out-place to prevent metadata-data inconsistency.
+	 */
+	if (fio && f2fs_compressed_file(inode))
+		return true;
+
+>>>>>>> aosp/android12-5.10-lts
 	if (fio) {
 		if (page_private_gcing(fio->page))
 			return true;

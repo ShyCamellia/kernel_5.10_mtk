@@ -89,6 +89,11 @@ int check_compaction(unsigned long mem_free, unsigned long hugepage_size)
 	int compaction_index = 0;
 	char initial_nr_hugepages[20] = {0};
 	char nr_hugepages[20] = {0};
+<<<<<<< HEAD
+=======
+	char target_nr_hugepages[24] = {0};
+	int slen;
+>>>>>>> aosp/android12-5.10-lts
 
 	/* We want to test with 80% of available memory. Else, OOM killer comes
 	   in to play */
@@ -104,6 +109,7 @@ int check_compaction(unsigned long mem_free, unsigned long hugepage_size)
 	if (read(fd, initial_nr_hugepages, sizeof(initial_nr_hugepages)) <= 0) {
 		ksft_test_result_fail("Failed to read from /proc/sys/vm/nr_hugepages: %s\n",
 				      strerror(errno));
+<<<<<<< HEAD
 		goto close_fd;
 	}
 
@@ -113,16 +119,42 @@ int check_compaction(unsigned long mem_free, unsigned long hugepage_size)
 	if (write(fd, "0", sizeof(char)) != sizeof(char)) {
 		ksft_test_result_fail("Failed to write 0 to /proc/sys/vm/nr_hugepages: %s\n",
 				      strerror(errno));
+=======
+>>>>>>> aosp/android12-5.10-lts
 		goto close_fd;
 	}
 
 	lseek(fd, 0, SEEK_SET);
 
+<<<<<<< HEAD
 	/* Request a large number of huge pages. The Kernel will allocate
 	   as much as it can */
 	if (write(fd, "100000", (6*sizeof(char))) != (6*sizeof(char))) {
 		ksft_test_result_fail("Failed to write 100000 to /proc/sys/vm/nr_hugepages: %s\n",
 				      strerror(errno));
+=======
+	/* Start with the initial condition of 0 huge pages*/
+	if (write(fd, "0", sizeof(char)) != sizeof(char)) {
+		ksft_test_result_fail("Failed to write 0 to /proc/sys/vm/nr_hugepages: %s\n",
+				      strerror(errno));
+		goto close_fd;
+	}
+
+	lseek(fd, 0, SEEK_SET);
+
+	/*
+	 * Request huge pages for about half of the free memory. The Kernel
+	 * will allocate as much as it can, and we expect it will get at least 1/3
+	 */
+	nr_hugepages_ul = mem_free / hugepage_size / 2;
+	snprintf(target_nr_hugepages, sizeof(target_nr_hugepages),
+		 "%lu", nr_hugepages_ul);
+
+	slen = strlen(target_nr_hugepages);
+	if (write(fd, target_nr_hugepages, slen) != slen) {
+		ksft_test_result_fail("Failed to write %lu to /proc/sys/vm/nr_hugepages: %s\n",
+			       nr_hugepages_ul, strerror(errno));
+>>>>>>> aosp/android12-5.10-lts
 		goto close_fd;
 	}
 
@@ -222,6 +254,9 @@ int main(int argc, char **argv)
 		mem_fragmentable_MB -= MAP_SIZE_MB;
 	}
 
+	/* Unmap every other entry in the list to create fragmentation with
+	 * locked pages before invoking check_compaction().
+	 */
 	for (entry = list; entry != NULL; entry = entry->next) {
 		munmap(entry->map, MAP_SIZE);
 		if (!entry->next)

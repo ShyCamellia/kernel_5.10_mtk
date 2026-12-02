@@ -203,6 +203,7 @@ EXPORT_SYMBOL(blk_pre_runtime_resume);
  */
 void blk_post_runtime_resume(struct request_queue *q)
 {
+<<<<<<< HEAD
 #if IS_ENABLED(CONFIG_MTK_BLOCK_IO_PM_DEBUG)
 	if (q->dev)
 		trace_blk_post_runtime_resume_start(q);
@@ -214,6 +215,9 @@ void blk_post_runtime_resume(struct request_queue *q)
 	if (q->dev)
 		trace_blk_post_runtime_resume_end(q);
 #endif
+=======
+	blk_set_runtime_active(q);
+>>>>>>> aosp/android12-5.10-lts
 }
 EXPORT_SYMBOL(blk_post_runtime_resume);
 

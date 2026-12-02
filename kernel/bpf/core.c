@@ -1799,10 +1799,20 @@ bool bpf_prog_array_compatible(struct bpf_array *array,
 		 */
 		array->aux->owner.type  = fp->type;
 		array->aux->owner.jited = fp->jited;
+<<<<<<< HEAD
+=======
+		array->aux->owner.expected_attach_type = fp->expected_attach_type;
+>>>>>>> aosp/android12-5.10-lts
 		ret = true;
 	} else {
 		ret = array->aux->owner.type  == fp->type &&
 		      array->aux->owner.jited == fp->jited;
+<<<<<<< HEAD
+=======
+		if (ret &&
+		    array->aux->owner.expected_attach_type != fp->expected_attach_type)
+			ret = false;
+>>>>>>> aosp/android12-5.10-lts
 	}
 	spin_unlock(&array->aux->owner.lock);
 	return ret;

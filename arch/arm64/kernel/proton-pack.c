@@ -872,12 +872,20 @@ u8 spectre_bhb_loop_affected(int scope)
 			MIDR_ALL_VERSIONS(MIDR_CORTEX_X2),
 			MIDR_ALL_VERSIONS(MIDR_NEOVERSE_N2),
 			MIDR_ALL_VERSIONS(MIDR_NEOVERSE_V1),
+<<<<<<< HEAD
+=======
+			MIDR_ALL_VERSIONS(MIDR_HISI_TSV110),
+>>>>>>> aosp/android12-5.10-lts
 			{},
 		};
 		static const struct midr_range spectre_bhb_k24_list[] = {
 			MIDR_ALL_VERSIONS(MIDR_CORTEX_A76),
 			MIDR_ALL_VERSIONS(MIDR_CORTEX_A77),
 			MIDR_ALL_VERSIONS(MIDR_NEOVERSE_N1),
+<<<<<<< HEAD
+=======
+			MIDR_ALL_VERSIONS(MIDR_QCOM_KRYO_4XX_GOLD),
+>>>>>>> aosp/android12-5.10-lts
 			{},
 		};
 		static const struct midr_range spectre_bhb_k11_list[] = {

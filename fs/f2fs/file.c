@@ -1782,12 +1782,6 @@ static vm_fault_t f2fs_vm_page_mkwrite(struct vm_fault *vmf)
 	/* wait for GCed page writeback via META_MAPPING */
 	f2fs_wait_on_block_writeback(inode, dn.data_blkaddr);
 
-	/*
-	 * check to see if the page is mapped already (no holes)
-	 */
-	if (PageMappedToDisk(page))
-		goto out_sem;
-
 	/* page is wholly or partially inside EOF */
 	if (((loff_t)(page->index + 1) << PAGE_SHIFT) >
 						i_size_read(inode)) {
@@ -2689,6 +2683,7 @@ int f2fs_setattr(struct dentry *dentry, struct iattr *attr)
 				return err;
 		}
 
+<<<<<<< HEAD
 #ifdef CONFIG_F2FS_FS_COMPRESSION_FIXED_OUTPUT
 		CLEAR_IFLAG_IF_SET(inode, F2FS_NOCOMP_FL);
 		if (attr->ia_size <= old_size && f2fs_compressed_file(inode) &&
@@ -2711,6 +2706,8 @@ int f2fs_setattr(struct dentry *dentry, struct iattr *attr)
 		}
 #endif
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 		/*
 		 * wait for inflight dio, blocks should be removed after
 		 * IO completion.
@@ -3154,11 +3151,21 @@ static int f2fs_collapse_range(struct inode *inode, loff_t offset, loff_t len)
 
 	/* write out all moved pages, if possible */
 	f2fs_down_write(&F2FS_I(inode)->i_mmap_sem);
+<<<<<<< HEAD
 	filemap_write_and_wait_range(inode->i_mapping, offset, LLONG_MAX);
+=======
+	ret = filemap_write_and_wait_range(inode->i_mapping, offset, LLONG_MAX);
+	if (ret)
+		goto out_unlock;
+>>>>>>> aosp/android12-5.10-lts
 	truncate_pagecache(inode, offset);
 
 	new_size = i_size_read(inode) - len;
 	ret = f2fs_truncate_blocks(inode, new_size, true);
+<<<<<<< HEAD
+=======
+out_unlock:
+>>>>>>> aosp/android12-5.10-lts
 	f2fs_up_write(&F2FS_I(inode)->i_mmap_sem);
 	if (!ret)
 		f2fs_i_size_write(inode, new_size);
@@ -3210,8 +3217,15 @@ static int f2fs_do_zero_range(struct dnode_of_data *dn, pgoff_t start,
 		f2fs_set_data_blkaddr(dn);
 	}
 
+<<<<<<< HEAD
 	f2fs_update_read_extent_cache_range(dn, start, 0, index - start);
 	f2fs_update_age_extent_cache_range(dn, start, index - start);
+=======
+	if (index > start) {
+		f2fs_update_read_extent_cache_range(dn, start, 0, index - start);
+		f2fs_update_age_extent_cache_range(dn, start, index - start);
+	}
+>>>>>>> aosp/android12-5.10-lts
 
 	return ret;
 }
@@ -3433,9 +3447,17 @@ static int expand_inode_data(struct inode *inode, loff_t offset,
 		return 0;
 
 	if (f2fs_is_pinned_file(inode)) {
-		block_t sec_blks = BLKS_PER_SEC(sbi);
-		block_t sec_len = roundup(map.m_len, sec_blks);
+		block_t sec_blks = CAP_BLKS_PER_SEC(sbi);
+		block_t sec_len;
 
+		if (map.m_lblk % sec_blks) {
+			pg_start = rounddown(map.m_lblk, sec_blks);
+			map.m_lblk = pg_start;
+			map.m_len = pg_end - pg_start;
+			if (off_end)
+				map.m_len++;
+		}
+		sec_len = roundup(map.m_len, sec_blks);
 		map.m_len = sec_blks;
 next_alloc:
 		if (has_not_enough_free_secs(sbi, 0,
@@ -3555,6 +3577,16 @@ static long f2fs_fallocate(struct file *file, int mode,
 		goto out;
 	}
 #endif
+
+	/*
+	 * wait for inflight dio, blocks should be removed after IO
+	 * completion.
+	 */
+	inode_dio_wait(inode);
+
+	ret = file_modified(file);
+	if (ret)
+		goto out;
 
 	/*
 	 * wait for inflight dio, blocks should be removed after IO
@@ -3688,16 +3720,22 @@ static int f2fs_setflags_common(struct inode *inode, u32 iflags, u32 mask)
 			if (!f2fs_disable_compressed_file(inode))
 				return -EINVAL;
 		} else {
+<<<<<<< HEAD
 			/* try to convert inline_data to support compression */
 			int err = f2fs_convert_inline_inode(inode);
 			if (err)
 				return err;
+=======
+>>>>>>> aosp/android12-5.10-lts
 			if (!f2fs_may_compress(inode))
 				return -EINVAL;
 			if (S_ISREG(inode->i_mode) && inode->i_size)
 				return -EINVAL;
+<<<<<<< HEAD
 			if (!may_set_compr_fl)
 				return -EOPNOTSUPP;
+=======
+>>>>>>> aosp/android12-5.10-lts
 			if (set_compress_context(inode))
 				return -EOPNOTSUPP;
 		}
@@ -3894,6 +3932,7 @@ static int f2fs_ioc_start_atomic_write(struct file *filp)
 
 	inode_lock(inode);
 
+<<<<<<< HEAD
 #ifdef CONFIG_F2FS_FS_COMPRESSION_FIXED_OUTPUT
 	if (f2fs_compressed_file(inode)) {
 		CLEAR_IFLAG_IF_SET(inode, F2FS_NOCOMP_FL);
@@ -3917,6 +3956,8 @@ static int f2fs_ioc_start_atomic_write(struct file *filp)
 	}
 #endif
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 	if (!f2fs_disable_compressed_file(inode)) {
 		ret = -EINVAL;
 		goto out;
@@ -4446,7 +4487,7 @@ do_more:
 			ret = -EAGAIN;
 		goto out;
 	}
-	range->start += BLKS_PER_SEC(sbi);
+	range->start += CAP_BLKS_PER_SEC(sbi);
 	if (range->start <= end)
 		goto do_more;
 out:
@@ -4661,10 +4702,13 @@ static int f2fs_defragment_range(struct f2fs_sb_info *sbi,
 	block_t blk_end = 0;
 	bool fragmented = false;
 	int err;
+<<<<<<< HEAD
 #ifdef CONFIG_DEVICE_XCOPY
 	int i, length, domain;
 	pgoff_t blocks;
 #endif
+=======
+>>>>>>> aosp/android12-5.10-lts
 
 	pg_start = range->start >> PAGE_SHIFT;
 	pg_end = (range->start + range->len) >> PAGE_SHIFT;
@@ -4673,6 +4717,7 @@ static int f2fs_defragment_range(struct f2fs_sb_info *sbi,
 
 	inode_lock(inode);
 
+<<<<<<< HEAD
 #ifdef CONFIG_F2FS_FS_DEDUP
 	mark_file_modified(inode);
 	if (f2fs_is_outer_inode(inode)) {
@@ -4682,6 +4727,8 @@ static int f2fs_defragment_range(struct f2fs_sb_info *sbi,
 	}
 #endif
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 	/* if in-place-update policy is enabled, don't waste time here */
 	set_inode_flag(inode, FI_OPU_WRITE);
 	if (f2fs_should_update_inplace(inode, NULL)) {
@@ -4689,6 +4736,7 @@ static int f2fs_defragment_range(struct f2fs_sb_info *sbi,
 		goto out;
 	}
 
+<<<<<<< HEAD
 #ifdef CONFIG_F2FS_FS_COMPRESSION_FIXED_OUTPUT
 	if (f2fs_compressed_file(inode)) {
 		CLEAR_IFLAG_IF_SET(inode, F2FS_NOCOMP_FL);
@@ -4703,6 +4751,8 @@ static int f2fs_defragment_range(struct f2fs_sb_info *sbi,
 	}
 #endif
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 	/* writeback all dirty pages in the range */
 	err = filemap_write_and_wait_range(inode->i_mapping, range->start,
 						range->start + range->len - 1);
@@ -4753,7 +4803,7 @@ static int f2fs_defragment_range(struct f2fs_sb_info *sbi,
 		goto out;
 	}
 
-	sec_num = DIV_ROUND_UP(total, BLKS_PER_SEC(sbi));
+	sec_num = DIV_ROUND_UP(total, CAP_BLKS_PER_SEC(sbi));
 
 	/*
 	 * make sure there are enough free section for LFS allocation, this can
@@ -4977,8 +5027,6 @@ static int f2fs_move_file_range(struct file *file_in, loff_t pos_in,
 	if (src == dst) {
 		if (pos_in == pos_out)
 			return 0;
-		if (pos_out > pos_in && pos_out < pos_in + len)
-			return -EINVAL;
 	}
 
 	inode_lock(src);
@@ -4993,6 +5041,7 @@ static int f2fs_move_file_range(struct file *file_in, loff_t pos_in,
 		goto out_unlock;
 	}
 
+<<<<<<< HEAD
 #ifdef CONFIG_F2FS_FS_DEDUP
 	mark_file_modified(src);
 	if (f2fs_is_outer_inode(src)) {
@@ -5009,11 +5058,15 @@ static int f2fs_move_file_range(struct file *file_in, loff_t pos_in,
 	}
 #endif
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 	ret = -EINVAL;
 	if (pos_in + len > src->i_size || pos_in + len < pos_in)
 		goto out_unlock;
 	if (len == 0)
 		olen = len = src->i_size - pos_in;
+	if (src == dst && pos_out > pos_in && pos_out < pos_in + len)
+		goto out_unlock;
 	if (pos_in + len == src->i_size)
 		len = ALIGN(src->i_size, F2FS_BLKSIZE) - pos_in;
 	if (len == 0) {
@@ -5102,6 +5155,7 @@ static int f2fs_move_file_range(struct file *file_in, loff_t pos_in,
 		f2fs_up_write(&F2FS_I(dst)->i_gc_rwsem[WRITE]);
 out_src:
 	f2fs_up_write(&F2FS_I(src)->i_gc_rwsem[WRITE]);
+<<<<<<< HEAD
 
 #ifdef CONFIG_F2FS_APPBOOST
 	src->i_mtime = src->i_ctime = current_time(src);
@@ -5113,6 +5167,8 @@ out_src:
 	f2fs_update_time(sbi, REQ_TIME);
 #endif
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 out_unlock:
 	if (src != dst)
 		inode_unlock(dst);
@@ -5499,6 +5555,7 @@ static int f2fs_ioc_set_pin_file(struct file *filp, unsigned long arg)
 		goto out;
 	}
 
+<<<<<<< HEAD
 #ifdef CONFIG_F2FS_FS_DEDUP
 	mark_file_modified(inode);
 	if (f2fs_is_outer_inode(inode)) {
@@ -5508,6 +5565,8 @@ static int f2fs_ioc_set_pin_file(struct file *filp, unsigned long arg)
 	}
 #endif
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 	if (f2fs_pin_file_control(inode, false)) {
 		ret = -EAGAIN;
 		goto out;
@@ -5842,6 +5901,12 @@ static int f2fs_release_compress_blocks(struct file *filp, unsigned long arg)
 	inode->i_ctime = current_time(inode);
 	f2fs_mark_inode_dirty_sync(inode, true);
 
+<<<<<<< HEAD
+=======
+	if (!atomic_read(&F2FS_I(inode)->i_compr_blocks))
+		goto out;
+
+>>>>>>> aosp/android12-5.10-lts
 	f2fs_down_write(&F2FS_I(inode)->i_gc_rwsem[WRITE]);
 	f2fs_down_write(&F2FS_I(inode)->i_mmap_sem);
 
@@ -5880,12 +5945,15 @@ static int f2fs_release_compress_blocks(struct file *filp, unsigned long arg)
 
 	f2fs_up_write(&F2FS_I(inode)->i_mmap_sem);
 	f2fs_up_write(&F2FS_I(inode)->i_gc_rwsem[WRITE]);
+<<<<<<< HEAD
 
 	f2fs_info(sbi, "end release cblocks ino %lu (%pd) size %llu blocks %llu "
 		"cblocks %d rblocks %u ret %d\n", inode->i_ino, file_dentry(filp),
 		i_size_read(inode), inode->i_blocks,
 		atomic_read(&F2FS_I(inode)->i_compr_blocks), released_blocks, ret);
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 out:
 	inode_unlock(inode);
 
@@ -5932,15 +6000,26 @@ static int reserve_compress_blocks(struct dnode_of_data *dn, pgoff_t count)
 		blkcnt_t to_reserved;
 		int ret;
 
-		for (i = 0; i < cluster_size; i++, dn->ofs_in_node++) {
-			blkaddr = f2fs_data_blkaddr(dn);
+		for (i = 0; i < cluster_size; i++) {
+			blkaddr = data_blkaddr(dn->inode, dn->node_page,
+						dn->ofs_in_node + i);
 
 			if (i == 0) {
-				if (blkaddr == COMPRESS_ADDR)
-					continue;
-				dn->ofs_in_node += cluster_size;
-				goto next;
+				if (blkaddr != COMPRESS_ADDR) {
+					dn->ofs_in_node += cluster_size;
+					goto next;
+				}
+				continue;
 			}
+<<<<<<< HEAD
+=======
+
+			/*
+			 * compressed cluster was not released due to it
+			 * fails in release_compress_blocks(), so NEW_ADDR
+			 * is a possible case.
+			 */
+>>>>>>> aosp/android12-5.10-lts
 			if (blkaddr == NEW_ADDR) {
 				reserved++;
 				continue;
@@ -5949,12 +6028,10 @@ static int reserve_compress_blocks(struct dnode_of_data *dn, pgoff_t count)
 				compr_blocks++;
 				continue;
 			}
-
-			dn->data_blkaddr = NEW_ADDR;
-			f2fs_set_data_blkaddr(dn);
 		}
 
 		to_reserved = cluster_size - compr_blocks - reserved;
+<<<<<<< HEAD
 		if (reserved && to_reserved == 1) {
 			dn->ofs_in_node += cluster_size;
  			goto next;
@@ -5966,10 +6043,25 @@ static int reserve_compress_blocks(struct dnode_of_data *dn, pgoff_t count)
 		}
 		ret = inc_valid_block_count(sbi, dn->inode, &to_reserved);
 		if (ret)
+=======
+
+		/* for the case all blocks in cluster were reserved */
+		if (reserved && to_reserved == 1) {
+			dn->ofs_in_node += cluster_size;
+			goto next;
+		}
+
+		ret = inc_valid_block_count(sbi, dn->inode, &to_reserved, false);
+		if (unlikely(ret))
+>>>>>>> aosp/android12-5.10-lts
 			return ret;
 
-		if (reserved != cluster_size - compr_blocks)
-			return -ENOSPC;
+		for (i = 0; i < cluster_size; i++, dn->ofs_in_node++) {
+			if (f2fs_data_blkaddr(dn) == NULL_ADDR) {
+				dn->data_blkaddr = NEW_ADDR;
+				f2fs_set_data_blkaddr(dn);
+			}
+		}
 
 		f2fs_i_compr_blocks_update(dn->inode, compr_blocks, true);
 
@@ -5998,6 +6090,25 @@ int f2fs_reserve_compress_blocks(struct inode *inode, unsigned int *ret_rsvd_blk
 		inode->i_blocks, atomic_read(&F2FS_I(inode)->i_compr_blocks),
 		__builtin_return_address(0));
 
+<<<<<<< HEAD
+=======
+	ret = mnt_want_write_file(filp);
+	if (ret)
+		return ret;
+
+	if (atomic_read(&F2FS_I(inode)->i_compr_blocks))
+		goto out;
+
+	f2fs_balance_fs(F2FS_I_SB(inode), true);
+
+	inode_lock(inode);
+
+	if (!is_inode_flag_set(inode, FI_COMPRESS_RELEASED)) {
+		ret = -EINVAL;
+		goto unlock_inode;
+	}
+
+>>>>>>> aosp/android12-5.10-lts
 	f2fs_down_write(&F2FS_I(inode)->i_gc_rwsem[WRITE]);
 	f2fs_down_write(&F2FS_I(inode)->i_mmap_sem);
 
@@ -6486,8 +6597,35 @@ int f2fs_decompress_inode(struct inode *inode)
 	int cluster_size = F2FS_I(inode)->i_cluster_size;
 	int count, ret;
 
+<<<<<<< HEAD
 	if (is_inode_flag_set(inode, FI_COMPRESS_RELEASED))
 		return -EPERM;
+=======
+	if (!f2fs_sb_has_compression(sbi) ||
+			F2FS_OPTION(sbi).compress_mode != COMPR_MODE_USER)
+		return -EOPNOTSUPP;
+
+	if (!(filp->f_mode & FMODE_WRITE))
+		return -EBADF;
+
+	if (!f2fs_compressed_file(inode))
+		return -EINVAL;
+
+	f2fs_balance_fs(F2FS_I_SB(inode), true);
+
+	file_start_write(filp);
+	inode_lock(inode);
+
+	if (!f2fs_is_compress_backend_ready(inode)) {
+		ret = -EOPNOTSUPP;
+		goto out;
+	}
+
+	if (is_inode_flag_set(inode, FI_COMPRESS_RELEASED)) {
+		ret = -EINVAL;
+		goto out;
+	}
+>>>>>>> aosp/android12-5.10-lts
 
 	ret = filemap_write_and_wait_range(inode->i_mapping, 0, LLONG_MAX);
 	if (ret)

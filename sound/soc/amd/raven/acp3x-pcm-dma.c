@@ -239,7 +239,7 @@ static int acp3x_dma_open(struct snd_soc_component *component,
 
 	i2s_data->acp3x_base = adata->acp3x_base;
 	runtime->private_data = i2s_data;
-	return ret;
+	return 0;
 }
 
 
@@ -363,6 +363,11 @@ static int acp3x_dma_close(struct snd_soc_component *component,
 		}
 	}
 
+<<<<<<< HEAD
+=======
+	kfree(ins);
+
+>>>>>>> aosp/android12-5.10-lts
 	return 0;
 }
 

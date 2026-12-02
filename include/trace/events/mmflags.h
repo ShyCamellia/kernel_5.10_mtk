@@ -136,7 +136,10 @@ IF_HAVE_PG_HWPOISON(PG_hwpoison,	"hwpoison"	)		\
 IF_HAVE_PG_IDLE(PG_young,		"young"		)		\
 IF_HAVE_PG_IDLE(PG_idle,		"idle"		)		\
 IF_HAVE_PG_ARCH_2(PG_arch_2,		"arch_2"	)		\
+<<<<<<< HEAD
 IF_HAVE_PG_DEBUG(PG_debug,		"debug"		) \
+=======
+>>>>>>> aosp/android12-5.10-lts
 IF_HAVE_PG_OEM_RESERVED(PG_oem_reserved_1,"oem_reserved_1")		\
 IF_HAVE_PG_OEM_RESERVED(PG_oem_reserved_2,"oem_reserved_2")		\
 IF_HAVE_PG_OEM_RESERVED(PG_oem_reserved_3,"oem_reserved_3")		\

@@ -13,8 +13,11 @@
 #include <linux/sched.h>
 #include <linux/workqueue.h>
 
+<<<<<<< HEAD
 #include <trace/events/damon.h>
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 #ifdef MODULE_PARAM_PREFIX
 #undef MODULE_PARAM_PREFIX
 #endif
@@ -37,8 +40,13 @@ static bool enabled __read_mostly;
  * If a memory region is not accessed for this or longer time, DAMON_RECLAIM
  * identifies the region as cold, and reclaims.  120 seconds by default.
  */
+<<<<<<< HEAD
 unsigned long min_age __read_mostly = 120000000;
 module_param(min_age, ulong, 0664);
+=======
+static unsigned long min_age __read_mostly = 120000000;
+module_param(min_age, ulong, 0600);
+>>>>>>> aosp/android12-5.10-lts
 
 /*
  * Limit of time for trying the reclamation in milliseconds.
@@ -50,8 +58,13 @@ module_param(min_age, ulong, 0664);
  *
  * 10 ms by default.
  */
+<<<<<<< HEAD
 unsigned long quota_ms __read_mostly = 10;
 module_param(quota_ms, ulong, 0664);
+=======
+static unsigned long quota_ms __read_mostly = 10;
+module_param(quota_ms, ulong, 0600);
+>>>>>>> aosp/android12-5.10-lts
 
 /*
  * Limit of size of memory for the reclamation in bytes.
@@ -63,8 +76,13 @@ module_param(quota_ms, ulong, 0664);
  *
  * 128 MiB by default.
  */
+<<<<<<< HEAD
 unsigned long quota_sz __read_mostly = 128 * 1024 * 1024;
 module_param(quota_sz, ulong, 0664);
+=======
+static unsigned long quota_sz __read_mostly = 128 * 1024 * 1024;
+module_param(quota_sz, ulong, 0600);
+>>>>>>> aosp/android12-5.10-lts
 
 /*
  * The time/size quota charge reset interval in milliseconds.
@@ -76,6 +94,7 @@ module_param(quota_sz, ulong, 0664);
  *
  * 1 second by default.
  */
+<<<<<<< HEAD
 unsigned long quota_reset_interval_ms __read_mostly = 1000;
 module_param(quota_reset_interval_ms, ulong, 0664);
 
@@ -88,6 +107,10 @@ module_param(quota_reset_interval_ms, ulong, 0664);
  */
 int wmarks_metric __read_mostly = 2;
 module_param(wmarks_metric, int, 0664);
+=======
+static unsigned long quota_reset_interval_ms __read_mostly = 1000;
+module_param(quota_reset_interval_ms, ulong, 0600);
+>>>>>>> aosp/android12-5.10-lts
 
 /*
  * The watermarks check time interval in microseconds.
@@ -95,39 +118,68 @@ module_param(wmarks_metric, int, 0664);
  * Minimal time to wait before checking the watermarks, when DAMON_RECLAIM is
  * enabled but inactive due to its watermarks rule.  5 seconds by default.
  */
+<<<<<<< HEAD
 unsigned long wmarks_interval __read_mostly = 5000000;
 module_param(wmarks_interval, ulong, 0664);
 
 /*
  * Memory rate (per thousand) for the high watermark.
+=======
+static unsigned long wmarks_interval __read_mostly = 5000000;
+module_param(wmarks_interval, ulong, 0600);
+
+/*
+ * Free memory rate (per thousand) for the high watermark.
+>>>>>>> aosp/android12-5.10-lts
  *
  * If free memory of the system in bytes per thousand bytes is higher than
  * this, DAMON_RECLAIM becomes inactive, so it does nothing but periodically
  * checks the watermarks.  500 (50%) by default.
  */
+<<<<<<< HEAD
 unsigned long wmarks_high __read_mostly = 500;
 module_param(wmarks_high, ulong, 0664);
 
 /*
  * Memory rate (per thousand) for the middle watermark.
+=======
+static unsigned long wmarks_high __read_mostly = 500;
+module_param(wmarks_high, ulong, 0600);
+
+/*
+ * Free memory rate (per thousand) for the middle watermark.
+>>>>>>> aosp/android12-5.10-lts
  *
  * If free memory of the system in bytes per thousand bytes is between this and
  * the low watermark, DAMON_RECLAIM becomes active, so starts the monitoring
  * and the reclaiming.  400 (40%) by default.
  */
+<<<<<<< HEAD
 unsigned long wmarks_mid __read_mostly = 400;
 module_param(wmarks_mid, ulong, 0664);
 
 /*
  * Memory rate (per thousand) for the low watermark.
+=======
+static unsigned long wmarks_mid __read_mostly = 400;
+module_param(wmarks_mid, ulong, 0600);
+
+/*
+ * Free memory rate (per thousand) for the low watermark.
+>>>>>>> aosp/android12-5.10-lts
  *
  * If free memory of the system in bytes per thousand bytes is lower than this,
  * DAMON_RECLAIM becomes inactive, so it does nothing but periodically checks
  * the watermarks.  In the case, the system falls back to the LRU-based page
  * granularity reclamation logic.  200 (20%) by default.
  */
+<<<<<<< HEAD
 unsigned long wmarks_low __read_mostly = 40;
 module_param(wmarks_low, ulong, 0664);
+=======
+static unsigned long wmarks_low __read_mostly = 200;
+module_param(wmarks_low, ulong, 0600);
+>>>>>>> aosp/android12-5.10-lts
 
 /*
  * Sampling interval for the monitoring in microseconds.
@@ -135,8 +187,13 @@ module_param(wmarks_low, ulong, 0664);
  * The sampling interval of DAMON for the cold memory monitoring.  Please refer
  * to the DAMON documentation for more detail.  5 ms by default.
  */
+<<<<<<< HEAD
 unsigned long sample_interval __read_mostly = 500000; // 500ms
 module_param(sample_interval, ulong, 0664);
+=======
+static unsigned long sample_interval __read_mostly = 5000;
+module_param(sample_interval, ulong, 0600);
+>>>>>>> aosp/android12-5.10-lts
 
 /*
  * Aggregation interval for the monitoring in microseconds.
@@ -144,8 +201,13 @@ module_param(sample_interval, ulong, 0664);
  * The aggregation interval of DAMON for the cold memory monitoring.  Please
  * refer to the DAMON documentation for more detail.  100 ms by default.
  */
+<<<<<<< HEAD
 unsigned long aggr_interval __read_mostly = 5000000; // 5 sec
 module_param(aggr_interval, ulong, 0664);
+=======
+static unsigned long aggr_interval __read_mostly = 100000;
+module_param(aggr_interval, ulong, 0600);
+>>>>>>> aosp/android12-5.10-lts
 
 /*
  * Minimum number of monitoring regions.
@@ -155,8 +217,13 @@ module_param(aggr_interval, ulong, 0664);
  * But, setting this too high could result in increased monitoring overhead.
  * Please refer to the DAMON documentation for more detail.  10 by default.
  */
+<<<<<<< HEAD
 unsigned long min_nr_regions __read_mostly = 10;
 module_param(min_nr_regions, ulong, 0664);
+=======
+static unsigned long min_nr_regions __read_mostly = 10;
+module_param(min_nr_regions, ulong, 0600);
+>>>>>>> aosp/android12-5.10-lts
 
 /*
  * Maximum number of monitoring regions.
@@ -166,8 +233,13 @@ module_param(min_nr_regions, ulong, 0664);
  * However, setting this too low could result in bad monitoring quality.
  * Please refer to the DAMON documentation for more detail.  1000 by default.
  */
+<<<<<<< HEAD
 unsigned long max_nr_regions __read_mostly = 1000;
 module_param(max_nr_regions, ulong, 0664);
+=======
+static unsigned long max_nr_regions __read_mostly = 1000;
+module_param(max_nr_regions, ulong, 0600);
+>>>>>>> aosp/android12-5.10-lts
 
 /*
  * Start of the target memory region in physical address.
@@ -176,7 +248,11 @@ module_param(max_nr_regions, ulong, 0664);
  * against.  By default, biggest System RAM is used as the region.
  */
 static unsigned long monitor_region_start __read_mostly;
+<<<<<<< HEAD
 module_param(monitor_region_start, ulong, 0664);
+=======
+module_param(monitor_region_start, ulong, 0600);
+>>>>>>> aosp/android12-5.10-lts
 
 /*
  * End of the target memory region in physical address.
@@ -185,7 +261,11 @@ module_param(monitor_region_start, ulong, 0664);
  * against.  By default, biggest System RAM is used as the region.
  */
 static unsigned long monitor_region_end __read_mostly;
+<<<<<<< HEAD
 module_param(monitor_region_end, ulong, 0664);
+=======
+module_param(monitor_region_end, ulong, 0600);
+>>>>>>> aosp/android12-5.10-lts
 
 /*
  * PID of the DAMON thread
@@ -234,6 +314,7 @@ struct damon_reclaim_ram_walk_arg {
 	unsigned long end;
 };
 
+<<<<<<< HEAD
 unsigned long nr_reclaim_time __read_mostly;
 module_param(nr_reclaim_time, ulong, 0400);
 
@@ -243,6 +324,8 @@ module_param(nr_reclaim_page, ulong, 0400);
 unsigned long nr_damon_region __read_mostly;
 module_param(nr_damon_region, ulong, 0400);
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 static int walk_system_ram(struct resource *res, void *arg)
 {
 	struct damon_reclaim_ram_walk_arg *a = arg;
@@ -274,7 +357,11 @@ static bool get_monitoring_region(unsigned long *start, unsigned long *end)
 static struct damos *damon_reclaim_new_scheme(void)
 {
 	struct damos_watermarks wmarks = {
+<<<<<<< HEAD
 		.metric = wmarks_metric,
+=======
+		.metric = DAMOS_WMARK_FREE_MEM_RATE,
+>>>>>>> aosp/android12-5.10-lts
 		.interval = wmarks_interval,
 		.high = wmarks_high,
 		.mid = wmarks_mid,
@@ -350,7 +437,11 @@ static int damon_reclaim_turn(bool on)
 	if (err)
 		goto free_scheme_out;
 
+<<<<<<< HEAD
 	err = damon_start(&ctx, 1, true);
+=======
+	err = damon_start(&ctx, 1);
+>>>>>>> aosp/android12-5.10-lts
 	if (!err) {
 		kdamond_pid = ctx->kdamond->pid;
 		return 0;
@@ -403,7 +494,11 @@ static const struct kernel_param_ops enabled_param_ops = {
 	.get = param_get_bool,
 };
 
+<<<<<<< HEAD
 module_param_cb(enabled, &enabled_param_ops, &enabled, 0664);
+=======
+module_param_cb(enabled, &enabled_param_ops, &enabled, 0600);
+>>>>>>> aosp/android12-5.10-lts
 MODULE_PARM_DESC(enabled,
         "Enable or disable DAMON_RECLAIM (default: disabled)");
 
@@ -418,11 +513,14 @@ static int damon_reclaim_after_aggregation(struct damon_ctx *c)
 		nr_reclaimed_regions = s->stat.nr_applied;
 		bytes_reclaimed_regions = s->stat.sz_applied;
 		nr_quota_exceeds = s->stat.qt_exceeds;
+<<<<<<< HEAD
 		trace_damon_reclaim_statistics(nr_reclaim_tried_regions,
 			bytes_reclaim_tried_regions,
 			nr_reclaimed_regions,
 			bytes_reclaimed_regions,
 			nr_quota_exceeds);
+=======
+>>>>>>> aosp/android12-5.10-lts
 	}
 	return 0;
 }
@@ -433,12 +531,20 @@ static int __init damon_reclaim_init(void)
 	if (!ctx)
 		return -ENOMEM;
 
+<<<<<<< HEAD
 	if (damon_select_ops(ctx, DAMON_OPS_PADDR))
 		return -EINVAL;
 
 	ctx->callback.after_aggregation = damon_reclaim_after_aggregation;
 
 	target = damon_new_target();
+=======
+	damon_pa_set_primitives(ctx);
+	ctx->callback.after_aggregation = damon_reclaim_after_aggregation;
+
+	/* 4242 means nothing but fun */
+	target = damon_new_target(4242);
+>>>>>>> aosp/android12-5.10-lts
 	if (!target) {
 		damon_destroy_ctx(ctx);
 		return -ENOMEM;

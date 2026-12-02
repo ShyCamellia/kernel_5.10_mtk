@@ -94,6 +94,7 @@ static const struct iio_chan_spec mt6577_auxadc_iio_channels[] = {
 #define VOLTAGE_FULL_RANGE  1500	/* VA voltage */
 #define AUXADC_PRECISE      4096	/* 12 bits */
 
+<<<<<<< HEAD
 /* For calibration */
 #define ADC_GE_OE_MASK          0x000003ff
 #define ADC_GE_OE_EN_MASK       0x00000001
@@ -225,6 +226,8 @@ err:
 	return ret;
 }
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 static int mt_auxadc_get_cali_data(int rawdata, bool enable_cali)
 {
 	int data;

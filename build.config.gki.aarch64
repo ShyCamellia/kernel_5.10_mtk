@@ -29,12 +29,16 @@ android/abi_gki_aarch64_nothing
 android/abi_gki_aarch64_oplus
 android/abi_gki_aarch64_qcom
 android/abi_gki_aarch64_rockchip
+android/abi_gki_aarch64_sunmi
 android/abi_gki_aarch64_unisoc
 android/abi_gki_aarch64_virtual_device
 android/abi_gki_aarch64_vivo
 android/abi_gki_aarch64_xiaomi
 android/abi_gki_aarch64_zebra
+<<<<<<< HEAD
 android/abi_gki_aarch64_oplus_internal
+=======
+>>>>>>> aosp/android12-5.10-lts
 android/abi_gki_aarch64_asus
 android/abi_gki_aarch64_transsion
 android/abi_gki_aarch64_tuxera

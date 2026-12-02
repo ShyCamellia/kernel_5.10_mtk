@@ -2662,11 +2662,11 @@ static int apply_to_pte_range(struct mm_struct *mm, pmd_t *pmd,
 	if (fn) {
 		do {
 			if (create || !pte_none(*pte)) {
-				err = fn(pte++, addr, data);
+				err = fn(pte, addr, data);
 				if (err)
 					break;
 			}
-		} while (addr += PAGE_SIZE, addr != end);
+		} while (pte++, addr += PAGE_SIZE, addr != end);
 	}
 	*mask |= PGTBL_PTE_MODIFIED;
 
@@ -3068,10 +3068,10 @@ static inline int pte_unmap_same(struct vm_fault *vmf)
 	return ret;
 }
 
-static inline bool cow_user_page(struct page *dst, struct page *src,
+static inline int cow_user_page(struct page *dst, struct page *src,
 				 struct vm_fault *vmf)
 {
-	bool ret;
+	int ret;
 	void *kaddr;
 	void __user *uaddr;
 	bool locked = false;
@@ -3085,8 +3085,15 @@ static inline bool cow_user_page(struct page *dst, struct page *src,
 			return cow_cont_pte_user_page(dst, src, vmf);
 #endif
 		copy_user_highpage(dst, src, addr, vma);
-		return true;
+		return 0;
 	}
+
+	/*
+	 * __copy_from_user_inatomic() only works as expected for local faults.
+	 * Reject remote faults.
+	 */
+	if (unlikely(mm != current->mm))
+		return -EFAULT;
 
 	/*
 	 * If the source page was a PFN mapping, we don't have
@@ -3112,7 +3119,7 @@ static inline bool cow_user_page(struct page *dst, struct page *src,
 			 * and update local tlb only
 			 */
 			update_mmu_tlb(vma, addr, vmf->pte);
-			ret = false;
+			ret = -EAGAIN;
 			goto pte_unlock;
 		}
 
@@ -3137,7 +3144,7 @@ static inline bool cow_user_page(struct page *dst, struct page *src,
 		if (!likely(pte_same(*vmf->pte, vmf->orig_pte))) {
 			/* The PTE changed under us, update local tlb */
 			update_mmu_tlb(vma, addr, vmf->pte);
-			ret = false;
+			ret = -EAGAIN;
 			goto pte_unlock;
 		}
 
@@ -3156,7 +3163,7 @@ warn:
 		}
 	}
 
-	ret = true;
+	ret = 0;
 
 pte_unlock:
 	if (locked)
@@ -3342,6 +3349,7 @@ static vm_fault_t wp_page_copy(struct vm_fault *vmf)
 		CHP_BUG_ON(PageContRefill(new_page));
 #endif
 	} else {
+<<<<<<< HEAD
 #ifdef CONFIG_CONT_PTE_HUGEPAGE
 		if (pte_cont(vmf->orig_pte)) {
 			gfp_t gfp_mask = (GFP_TRANSHUGE_LIGHT | __GFP_KSWAPD_RECLAIM) & ~__GFP_MOVABLE & ~__GFP_COMP;
@@ -3396,11 +3404,18 @@ static vm_fault_t wp_page_copy(struct vm_fault *vmf)
 			goto copy_done;
 		}
 #else
+=======
+		int err;
+
+		new_page = alloc_page_vma(GFP_HIGHUSER_MOVABLE, vma,
+				vmf->address);
+>>>>>>> aosp/android12-5.10-lts
 		if (!new_page)
 			goto out;
 #endif
 
-		if (!cow_user_page(new_page, old_page, vmf)) {
+		err = cow_user_page(new_page, old_page, vmf);
+		if (err) {
 			/*
 			 * COW failed, if the fault was solved by other,
 			 * it's fine. If not, userspace would re-fault on
@@ -3410,6 +3425,8 @@ static vm_fault_t wp_page_copy(struct vm_fault *vmf)
 			put_page(new_page);
 			if (old_page)
 				put_page(old_page);
+			if (err == -EFAULT)
+				return VM_FAULT_SIGBUS;
 			return 0;
 		}
 		trace_android_vh_cow_user_page(vmf, new_page);
@@ -4009,8 +4026,13 @@ void unmap_mapping_pages(struct address_space *mapping, pgoff_t start,
 void unmap_mapping_range(struct address_space *mapping,
 		loff_t const holebegin, loff_t const holelen, int even_cows)
 {
+<<<<<<< HEAD
 	pgoff_t hba = (pgoff_t)(holebegin) >> PAGE_SHIFT;
 	pgoff_t hlen = ((pgoff_t)(holelen) + PAGE_SIZE - 1) >> PAGE_SHIFT;
+=======
+	pgoff_t hba = (u64)holebegin >> PAGE_SHIFT;
+	pgoff_t hlen = ((u64)holelen + PAGE_SIZE - 1) >> PAGE_SHIFT;
+>>>>>>> aosp/android12-5.10-lts
 
 	/* Check for overflow. */
 	if (sizeof(holelen) > sizeof(hlen)) {
@@ -4614,6 +4636,19 @@ vm_fault_t do_swap_page(struct vm_fault *vmf)
 	gfp_t critical_gfp = is_critical_native(current) ?  ___GFP_DIRECT_RECLAIM : 0;
 #endif
 
+	if (vmf->flags & FAULT_FLAG_SPECULATIVE) {
+		bool allow_swap_spf = false;
+
+		/* ksm_might_need_to_copy() needs a stable VMA, spf can't be used */
+#ifndef CONFIG_KSM
+		trace_android_vh_do_swap_page_spf(&allow_swap_spf);
+#endif
+		if (!allow_swap_spf) {
+			pte_unmap(vmf->pte);
+			return VM_FAULT_RETRY;
+		}
+	}
+
 	ret = pte_unmap_same(vmf);
 	if (ret) {
 		/*
@@ -4657,8 +4692,14 @@ vm_fault_t do_swap_page(struct vm_fault *vmf)
 	swapcache = page;
 
 	if (!page) {
+<<<<<<< HEAD
 		bool skip_swapcache = false;
 		
+=======
+		struct swap_info_struct *si = swp_swap_info(entry);
+		bool skip_swapcache = false;
+
+>>>>>>> aosp/android12-5.10-lts
 		trace_android_vh_skip_swapcache(entry, &skip_swapcache);
 		if ((data_race(si->flags & SWP_SYNCHRONOUS_IO) || skip_swapcache) &&
 		    __swap_count(entry) == 1) {
@@ -5397,12 +5438,18 @@ static vm_fault_t do_anonymous_page(struct vm_fault *vmf)
 	if (vmf->vma_flags & VM_SHARED)
 		return VM_FAULT_SIGBUS;
 
+<<<<<<< HEAD
 #ifndef CONFIG_CONT_PTE_HUGEPAGE
 	/* FIXME temporarily remove for cont_pte*/
 	/* Do not check unstable pmd, if it's changed will retry later */
 	if (vmf->flags & FAULT_FLAG_SPECULATIVE)
 		goto skip_pmd_checks;
 #endif
+=======
+	/* Do not check unstable pmd, if it's changed will retry later */
+	if (vmf->flags & FAULT_FLAG_SPECULATIVE)
+		goto skip_pmd_checks;
+>>>>>>> aosp/android12-5.10-lts
 
 	/*
 	 * Use pte_alloc() instead of pte_alloc_map().  We can't run
@@ -5438,9 +5485,13 @@ static vm_fault_t do_anonymous_page(struct vm_fault *vmf)
 	}
 #endif
 
+<<<<<<< HEAD
 #ifndef CONFIG_CONT_PTE_HUGEPAGE
 skip_pmd_checks:
 #endif
+=======
+skip_pmd_checks:
+>>>>>>> aosp/android12-5.10-lts
 	/* Use the zero-page for reads */
 	if (!(vmf->flags & FAULT_FLAG_WRITE) &&
 			!mm_forbids_zeropage(vma->vm_mm)) {
@@ -5938,14 +5989,25 @@ late_initcall(fault_around_debugfs);
 static vm_fault_t do_fault_around(struct vm_fault *vmf)
 {
 	unsigned long address = vmf->address, nr_pages, mask;
+	pgoff_t vma_off = vmf->pgoff - vmf->vma->vm_pgoff;
+	pgoff_t nr_data_pages = vma_data_pages(vmf->vma);
 	pgoff_t start_pgoff = vmf->pgoff;
 	pgoff_t end_pgoff;
 	int off;
 
+<<<<<<< HEAD
 #if defined(CONFIG_CONT_PTE_HUGEPAGE) && !CONFIG_CONT_PTE_FAULT_AROUND
 	if (vmf_may_cont_pte(vmf))
 		return 0;
 #endif
+=======
+	/*
+	 * Fault occurred in the padding region. There are no file-cache pages
+	 * to map in this region, so skip fault-around.
+	 */
+	if (vma_off >= nr_data_pages)
+		return 0;
+>>>>>>> aosp/android12-5.10-lts
 
 	nr_pages = READ_ONCE(fault_around_bytes) >> PAGE_SHIFT;
 	mask = ~(nr_pages * PAGE_SIZE - 1) & PAGE_MASK;
@@ -5961,7 +6023,11 @@ static vm_fault_t do_fault_around(struct vm_fault *vmf)
 	end_pgoff = start_pgoff -
 		((address >> PAGE_SHIFT) & (PTRS_PER_PTE - 1)) +
 		PTRS_PER_PTE - 1;
+<<<<<<< HEAD
 	end_pgoff = min3(end_pgoff, vma_data_pages(vmf->vma) + vmf->vma->vm_pgoff - 1,
+=======
+	end_pgoff = min3(end_pgoff, nr_data_pages + vmf->vma->vm_pgoff - 1,
+>>>>>>> aosp/android12-5.10-lts
 			start_pgoff + nr_pages - 1);
 
 	if (!(vmf->flags & FAULT_FLAG_SPECULATIVE) &&
@@ -7203,9 +7269,20 @@ int generic_access_phys(struct vm_area_struct *vma, unsigned long addr,
 	resource_size_t phys_addr;
 	unsigned long prot = 0;
 	void __iomem *maddr;
+	struct page *page;
 	int offset = addr & (PAGE_SIZE-1);
 
 	if (follow_phys(vma, addr, write, &prot, &phys_addr))
+		return -EINVAL;
+
+	/*
+	 * Reject anything that looks like ordinary RAM, including anonymous
+	 * folios in CoW mappings or allocated kernel memory. Note that we
+	 * cannot distinguish memblock allocations from non-RAM reliably, so
+	 * we cannot easily reject them here.
+	 */
+	page = pfn_to_online_page(phys_addr >> PAGE_SHIFT);
+	if (page && !PageReserved(page))
 		return -EINVAL;
 
 	maddr = ioremap_prot(phys_addr, PAGE_ALIGN(len + offset), prot);

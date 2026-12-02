@@ -142,9 +142,12 @@ enum pageflags {
 #ifdef CONFIG_KASAN_HW_TAGS
 	PG_skip_kasan_poison,
 #endif
+<<<<<<< HEAD
 #ifdef CONFIG_MTK_VM_DEBUG
 	PG_debug,
 #endif
+=======
+>>>>>>> aosp/android12-5.10-lts
 #if defined(CONFIG_64BIT) && !defined(CONFIG_NUMA_BALANCING)
 	PG_oem_reserved_1,
 	PG_oem_reserved_2,

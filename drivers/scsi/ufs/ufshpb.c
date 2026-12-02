@@ -618,8 +618,15 @@ ufshpb_set_hpb_read_to_upiu(struct ufs_hba *hba, struct ufshpb_lu *hpb,
 	unsigned char *cdb = lrbp->cmd->cmnd;
 	__be64 ppn_tmp = ppn;
 	cdb[0] = UFSHPB_READ;
+<<<<<<< HEAD
 	if (hba->dev_quirks & UFS_DEVICE_QUIRK_SWAP_L2P_ENTRY_FOR_HPB_READ)
 		ppn_tmp = swab64(ppn);
+=======
+
+	if (hba->dev_quirks & UFS_DEVICE_QUIRK_SWAP_L2P_ENTRY_FOR_HPB_READ)
+		ppn_tmp = swab64(ppn);
+
+>>>>>>> aosp/android12-5.10-lts
 	/* ppn value is stored as big-endian in the host memory */
 	memcpy(&cdb[6], &ppn_tmp, sizeof(__be64));
 	cdb[14] = transfer_len;
@@ -1001,8 +1008,15 @@ int ufshpb_prep(struct ufs_hba *hba, struct ufshcd_lrb *lrbp)
 			return 0;
 		}
 	}
+<<<<<<< HEAD
 	ufshpb_set_hpb_read_to_upiu(hba, hpb, lrbp, lpn, ppn, transfer_len,
 				    read_id);
+=======
+
+	ufshpb_set_hpb_read_to_upiu(hba, hpb, lrbp, lpn, ppn, transfer_len,
+				    read_id);
+
+>>>>>>> aosp/android12-5.10-lts
 	hpb->stats.hit_cnt++;
 #ifdef UFS_HPB_SHRINK
 	if (transfer_len == 1)
@@ -1062,6 +1076,10 @@ static struct ufshpb_req *ufshpb_get_map_req(struct ufshpb_lu *hpb,
 	struct ufshpb_req *map_req;
 	struct bio *bio;
 	unsigned long flags;
+<<<<<<< HEAD
+=======
+
+>>>>>>> aosp/android12-5.10-lts
 	if (hpb->is_hcm &&
 	    hpb->num_inflight_map_req >= hpb->params.inflight_map_req) {
 		dev_info_ratelimited(&hpb->sdev_ufs_lu->sdev_dev,
@@ -1086,17 +1104,32 @@ static struct ufshpb_req *ufshpb_get_map_req(struct ufshpb_lu *hpb,
 	map_req->bio = bio;
 	map_req->rb.srgn_idx = srgn->srgn_idx;
 	map_req->rb.mctx = srgn->mctx;
+<<<<<<< HEAD
 	spin_lock_irqsave(&hpb->param_lock, flags);
 	hpb->num_inflight_map_req++;
 	spin_unlock_irqrestore(&hpb->param_lock, flags);
+=======
+
+	spin_lock_irqsave(&hpb->param_lock, flags);
+	hpb->num_inflight_map_req++;
+	spin_unlock_irqrestore(&hpb->param_lock, flags);
+
+>>>>>>> aosp/android12-5.10-lts
 	return map_req;
 }
 static void ufshpb_put_map_req(struct ufshpb_lu *hpb,
 			       struct ufshpb_req *map_req)
 {
 	unsigned long flags;
+<<<<<<< HEAD
 	bio_put(map_req->bio);
 	ufshpb_put_req(hpb, map_req);
+=======
+
+	bio_put(map_req->bio);
+	ufshpb_put_req(hpb, map_req);
+
+>>>>>>> aosp/android12-5.10-lts
 	spin_lock_irqsave(&hpb->param_lock, flags);
 	hpb->num_inflight_map_req--;
 	spin_unlock_irqrestore(&hpb->param_lock, flags);
@@ -3205,6 +3238,10 @@ static int ufshpb_lu_hpb_init(struct ufs_hba *hba, struct ufshpb_lu *hpb)
 	spin_lock_init(&hpb->rgn_state_lock);
 	spin_lock_init(&hpb->rsp_list_lock);
 	spin_lock_init(&hpb->param_lock);
+<<<<<<< HEAD
+=======
+
+>>>>>>> aosp/android12-5.10-lts
 	INIT_LIST_HEAD(&hpb->lru_info.lh_lru_rgn);
 	INIT_LIST_HEAD(&hpb->lh_act_srgn);
 	INIT_LIST_HEAD(&hpb->lh_inact_rgn);
@@ -3820,6 +3857,10 @@ void ufshpb_get_dev_info(struct ufs_hba *hba, u8 *desc_buf)
 	int version, ret;
 	u32 max_hpb_single_cmd = HPB_MULTI_CHUNK_LOW;
 	hpb_dev_info->control_mode = desc_buf[DEVICE_DESC_PARAM_HPB_CONTROL];
+<<<<<<< HEAD
+=======
+
+>>>>>>> aosp/android12-5.10-lts
 	version = get_unaligned_be16(desc_buf + DEVICE_DESC_PARAM_HPB_VER) & HPB_MAJOR_VERSION_MASK;
 	if ((version != HPB_SUPPORT_VERSION) &&
 	    (version != HPB_SUPPORT_LEGACY_VERSION)) {

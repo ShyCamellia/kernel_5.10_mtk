@@ -160,6 +160,7 @@ bool page_vma_mapped_walk(struct page_vma_mapped_walk *pvmw)
 	if (pvmw->pmd && !pvmw->pte)
 		return not_found(pvmw);
 
+<<<<<<< HEAD
 #ifdef CONFIG_CONT_PTE_HUGEPAGE
 	/*
 	 * The only possible cont-pte mapping has been handled on last iteration
@@ -172,6 +173,8 @@ bool page_vma_mapped_walk(struct page_vma_mapped_walk *pvmw)
 		return not_found(pvmw);
 #endif
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 	if (unlikely(PageHuge(page))) {
 		/* The only possible mapping was handled on last iteration */
 		if (pvmw->pte)
@@ -231,9 +234,15 @@ restart:
 			pmde = *pvmw->pmd;
 			if (likely(pmd_trans_huge(pmde))) {
 				if (pvmw->flags & PVMW_MIGRATION)
+<<<<<<< HEAD
 					return not_found(pvmw);
 				if (pmd_page(pmde) != page)
 					return not_found(pvmw);
+=======
+					goto next_pmd;
+				if (pmd_page(pmde) != page)
+					goto next_pmd;
+>>>>>>> aosp/android12-5.10-lts
 				return true;
 			}
 			if (!pmd_present(pmde)) {
@@ -241,11 +250,19 @@ restart:
 
 				if (!thp_migration_supported() ||
 				    !(pvmw->flags & PVMW_MIGRATION))
+<<<<<<< HEAD
 					return not_found(pvmw);
 				entry = pmd_to_swp_entry(pmde);
 				if (!is_migration_entry(entry) ||
 				    migration_entry_to_page(entry) != page)
 					return not_found(pvmw);
+=======
+					goto next_pmd;
+				entry = pmd_to_swp_entry(pmde);
+				if (!is_migration_entry(entry) ||
+				    migration_entry_to_page(entry) != page)
+					goto next_pmd;
+>>>>>>> aosp/android12-5.10-lts
 				return true;
 			}
 			/* THP pmd was split under us: handle on pte level */
@@ -263,8 +280,12 @@ restart:
 
 				spin_unlock(ptl);
 			}
+<<<<<<< HEAD
 			step_forward(pvmw, PMD_SIZE);
 			continue;
+=======
+			goto next_pmd;
+>>>>>>> aosp/android12-5.10-lts
 		}
 		if (!map_pte(pvmw))
 			goto next_pte;
@@ -298,6 +319,20 @@ next_pte:
 			spin_lock(pvmw->ptl);
 		}
 		goto this_pte;
+<<<<<<< HEAD
+=======
+next_pmd:
+		/*
+		 * A large folio can be PTE-mapped across PMDs, so a
+		 * nonmatching PMD does not end the walk.
+		 */
+		if (pvmw->ptl) {
+			spin_unlock(pvmw->ptl);
+			pvmw->ptl = NULL;
+		}
+		pvmw->pmd = NULL;
+		step_forward(pvmw, PMD_SIZE);
+>>>>>>> aosp/android12-5.10-lts
 	} while (pvmw->address < end);
 
 	return false;

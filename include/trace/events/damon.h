@@ -13,6 +13,10 @@ TRACE_EVENT(damon_aggregated,
 
 	TP_PROTO(struct damon_target *t, unsigned int target_id,
 		struct damon_region *r, unsigned int nr_regions),
+<<<<<<< HEAD
+=======
+
+>>>>>>> aosp/android12-5.10-lts
 	TP_ARGS(t, target_id, r, nr_regions),
 
 	TP_STRUCT__entry(
@@ -39,6 +43,7 @@ TRACE_EVENT(damon_aggregated,
 			__entry->nr_accesses, __entry->age)
 );
 
+<<<<<<< HEAD
 TRACE_EVENT(damon_reclaim_statistics,
 
 	TP_PROTO(unsigned long nr_reclaim_tried_regions,
@@ -76,6 +81,8 @@ TRACE_EVENT(damon_reclaim_statistics,
 		__entry->nr_quota_exceeds)
 );
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 #endif /* _TRACE_DAMON_H */
 
 /* This part must be outside protection */

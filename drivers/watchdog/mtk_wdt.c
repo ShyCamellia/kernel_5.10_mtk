@@ -191,9 +191,11 @@ static void mtk_wdt_init(struct device_node *np,
 {
 	struct mtk_wdt_dev *mtk_wdt = watchdog_get_drvdata(wdt_dev);
 	void __iomem *wdt_base;
+	u32 reg;
 
 	wdt_base = mtk_wdt->wdt_base;
 
+<<<<<<< HEAD
 	if (np)
 		mtk_wdt_parse_dt(np, wdt_dev);
 
@@ -212,6 +214,8 @@ static int mtk_wdt_restart(struct watchdog_device *wdt_dev,
 
 	wdt_base = mtk_wdt->wdt_base;
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 	/* Enable reset in order to issue a system reset instead of an IRQ */
 	reg = readl(wdt_base + WDT_MODE);
 	reg &= ~WDT_MODE_IRQ_EN;

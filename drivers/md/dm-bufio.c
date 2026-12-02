@@ -1377,7 +1377,9 @@ int dm_bufio_issue_discard(struct dm_bufio_client *c, sector_t block, sector_t c
 	struct dm_io_region io_reg = {
 		.bdev = c->bdev,
 		.sector = block_to_sector(c, block),
-		.count = block_to_sector(c, count),
+		.count = likely(c->sectors_per_block_bits >= 0) ?
+			count << c->sectors_per_block_bits :
+			count * (c->block_size >> SECTOR_SHIFT),
 	};
 
 	BUG_ON(dm_bufio_in_request());
@@ -1708,10 +1710,13 @@ static unsigned long
 dm_bufio_shrink_scan(struct shrinker *shrink, struct shrink_control *sc)
 {
 	struct dm_bufio_client *c;
+<<<<<<< HEAD
 #ifdef CONFIG_BLOCKIO_UX_OPT
 	if (dm_bufio_shrink_scan_skip())
 		return 0;
 #else
+=======
+>>>>>>> aosp/android12-5.10-lts
 	bool bypass = false;
 
 	trace_android_vh_dm_bufio_shrink_scan_bypass(
@@ -1719,7 +1724,10 @@ dm_bufio_shrink_scan(struct shrinker *shrink, struct shrink_control *sc)
 			&bypass);
 	if (bypass)
 		return 0;
+<<<<<<< HEAD
 #endif
+=======
+>>>>>>> aosp/android12-5.10-lts
 
 	c = container_of(shrink, struct dm_bufio_client, shrinker);
 	atomic_long_add(sc->nr_to_scan, &c->need_shrink);

@@ -37,7 +37,11 @@ kernel_gte()
 
 	if [ $kernel_major -gt $major ]; then
 		return 0
+<<<<<<< HEAD
 	elif [[ $kernel_major -eq $major && $kernel_minor -ge $minor ]]; then
+=======
+	elif [ $kernel_major -eq $major ] && [ $kernel_minor -ge $minor ]; then
+>>>>>>> aosp/android12-5.10-lts
 		return 0
 	fi
 

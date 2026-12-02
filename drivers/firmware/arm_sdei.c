@@ -1060,13 +1060,21 @@ static bool __init sdei_present_acpi(void)
 	return true;
 }
 
+<<<<<<< HEAD
 void __init sdei_init(void)
+=======
+void __init acpi_sdei_init(void)
+>>>>>>> aosp/android12-5.10-lts
 {
 	struct platform_device *pdev;
 	int ret;
 
+<<<<<<< HEAD
 	ret = platform_driver_register(&sdei_driver);
 	if (ret || !sdei_present_acpi())
+=======
+	if (!sdei_present_acpi())
+>>>>>>> aosp/android12-5.10-lts
 		return;
 
 	pdev = platform_device_register_simple(sdei_driver.driver.name,
@@ -1079,6 +1087,15 @@ void __init sdei_init(void)
 	}
 }
 
+<<<<<<< HEAD
+=======
+static int __init sdei_init(void)
+{
+	return platform_driver_register(&sdei_driver);
+}
+arch_initcall(sdei_init);
+
+>>>>>>> aosp/android12-5.10-lts
 int sdei_event_handler(struct pt_regs *regs,
 		       struct sdei_registered_event *arg)
 {

@@ -16,10 +16,13 @@
 #include <linux/sched/signal.h>
 #include "page_pool.h"
 
+<<<<<<< HEAD
 #ifdef CONFIG_CONT_PTE_HUGEPAGE
 #include "../../../mm/chp_ext.h"
 #endif
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 struct dmabuf_page_pool_with_spinlock {
 	struct dmabuf_page_pool pool;
 	struct spinlock spinlock;

@@ -1724,6 +1724,10 @@ static int aspeed_video_probe(struct platform_device *pdev)
 	rc = aspeed_video_setup_video(video);
 	if (rc) {
 		aspeed_video_free_buf(video, &video->jpeg);
+<<<<<<< HEAD
+=======
+		of_reserved_mem_device_release(&pdev->dev);
+>>>>>>> aosp/android12-5.10-lts
 		clk_unprepare(video->vclk);
 		clk_unprepare(video->eclk);
 		return rc;

@@ -25,11 +25,20 @@
 #include <linux/rwsem.h>
 
 #ifdef __GENKSYMS__
+<<<<<<< HEAD
+=======
+struct slabinfo;
+>>>>>>> aosp/android12-5.10-lts
 struct cgroup_subsys_state;
 struct device;
 struct mem_cgroup;
 struct readahead_control;
 #else
+<<<<<<< HEAD
+=======
+/* struct slabinfo */
+#include <../mm/slab.h>
+>>>>>>> aosp/android12-5.10-lts
 /* struct cgroup_subsys_state */
 #include <linux/cgroup-defs.h>
 /* struct device */
@@ -101,7 +110,10 @@ DECLARE_HOOK(android_vh_alloc_pages_slowpath_begin,
 DECLARE_HOOK(android_vh_alloc_pages_slowpath_end,
 	     TP_PROTO(gfp_t gfp_mask, unsigned int order, unsigned long data),
 	     TP_ARGS(gfp_mask, order, data));
+<<<<<<< HEAD
 struct slabinfo;
+=======
+>>>>>>> aosp/android12-5.10-lts
 struct dirty_throttle_control;
 DECLARE_HOOK(android_vh_mm_dirty_limits,
 	TP_PROTO(struct dirty_throttle_control *const gdtc, bool strictlimit,
@@ -333,6 +345,12 @@ DECLARE_HOOK(android_vh_set_shmem_page_flag,
 DECLARE_HOOK(android_vh_remove_vmalloc_stack,
 	TP_PROTO(struct vm_struct *vm),
 	TP_ARGS(vm));
+<<<<<<< HEAD
+=======
+DECLARE_HOOK(android_vh_mem_cgroup_handle_over_high,
+	TP_PROTO(bool *record_psi),
+	TP_ARGS(record_psi));
+>>>>>>> aosp/android12-5.10-lts
 DECLARE_HOOK(android_vh_alloc_pages_reclaim_bypass,
 	TP_PROTO(gfp_t gfp_mask, int order, int alloc_flags,
 	int migratetype, struct page **page),

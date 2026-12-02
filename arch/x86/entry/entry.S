@@ -16,7 +16,11 @@
 
 SYM_FUNC_START(entry_ibpb)
 	movl	$MSR_IA32_PRED_CMD, %ecx
+<<<<<<< HEAD
 	movl	$PRED_CMD_IBPB, %eax
+=======
+	movl	_ASM_RIP(x86_pred_cmd), %eax
+>>>>>>> aosp/android12-5.10-lts
 	xorl	%edx, %edx
 	wrmsr
 
@@ -31,20 +35,34 @@ EXPORT_SYMBOL_GPL(entry_ibpb);
 
 /*
  * Define the VERW operand that is disguised as entry code so that
+<<<<<<< HEAD
  * it can be referenced with KPTI enabled. This ensure VERW can be
+=======
+ * it can be referenced with KPTI enabled. This ensures VERW can be
+>>>>>>> aosp/android12-5.10-lts
  * used late in exit-to-user path after page tables are switched.
  */
 .pushsection .entry.text, "ax"
 
 .align L1_CACHE_BYTES, 0xcc
+<<<<<<< HEAD
 SYM_CODE_START_NOALIGN(mds_verw_sel)
+=======
+SYM_CODE_START_NOALIGN(x86_verw_sel)
+>>>>>>> aosp/android12-5.10-lts
 	UNWIND_HINT_EMPTY
 	ANNOTATE_NOENDBR
 	.word __KERNEL_DS
 .align L1_CACHE_BYTES, 0xcc
+<<<<<<< HEAD
 SYM_CODE_END(mds_verw_sel);
 /* For KVM */
 EXPORT_SYMBOL_GPL(mds_verw_sel);
+=======
+SYM_CODE_END(x86_verw_sel);
+/* For KVM */
+EXPORT_SYMBOL_GPL(x86_verw_sel);
+>>>>>>> aosp/android12-5.10-lts
 
 .popsection
 

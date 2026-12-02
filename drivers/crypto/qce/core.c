@@ -52,7 +52,11 @@ static int qce_register_algs(struct qce_device *qce)
 		ret = ops->register_algs(qce);
 		if (ret) {
 			for (j = i - 1; j >= 0; j--)
+<<<<<<< HEAD
 				ops->unregister_algs(qce);
+=======
+				qce_ops[j]->unregister_algs(qce);
+>>>>>>> aosp/android12-5.10-lts
 			return ret;
 		}
 	}

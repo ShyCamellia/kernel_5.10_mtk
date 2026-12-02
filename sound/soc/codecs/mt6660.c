@@ -514,12 +514,15 @@ int mt6660_i2c_probe(struct i2c_client *client,
 	ret = devm_snd_soc_register_component(chip->dev,
 					       &mt6660_component_driver,
 					       &mt6660_codec_dai, 1);
+<<<<<<< HEAD
 
 	if (ret == 0) {
 		dev_cnt++;
 		mtk_spk_set_type(MTK_SPK_MEDIATEK_MT6660);
 	}
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 	if (ret)
 		pm_runtime_disable(chip->dev);
 

@@ -4276,6 +4276,10 @@
   usb_deregister
   usb_deregister_dev
   usb_disabled
+<<<<<<< HEAD
+=======
+  usb_disable_autosuspend
+>>>>>>> aosp/android12-5.10-lts
   usb_disable_xhci_ports
   usb_enable_autosuspend
   usb_enable_intel_xhci_ports

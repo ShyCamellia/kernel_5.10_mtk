@@ -458,6 +458,7 @@ static struct irq_chip mtk_eint_irq_chip = {
  */
 static unsigned int mtk_eint_hw_init(struct mtk_eint *eint)
 {
+<<<<<<< HEAD
 	void __iomem *reg_dom_en, *reg_mask_set;
 	unsigned int i, j;
 
@@ -470,6 +471,17 @@ static unsigned int mtk_eint_hw_init(struct mtk_eint *eint)
 			reg_dom_en += 4;
 			reg_mask_set +=4;
 		}
+=======
+	void __iomem *dom_en = eint->base + eint->regs->dom_en;
+	void __iomem *mask_set = eint->base + eint->regs->mask_set;
+	unsigned int i;
+
+	for (i = 0; i < eint->hw->ap_num; i += 32) {
+		writel(0xffffffff, dom_en);
+		writel(0xffffffff, mask_set);
+		dom_en += 4;
+		mask_set += 4;
+>>>>>>> aosp/android12-5.10-lts
 	}
 
 	return 0;

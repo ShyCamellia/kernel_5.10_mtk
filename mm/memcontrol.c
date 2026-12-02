@@ -1349,10 +1349,16 @@ int mem_cgroup_scan_tasks(struct mem_cgroup *memcg,
 
 		css_task_iter_start(&iter->css, CSS_TASK_ITER_PROCS, &it);
 		while (!ret && (task = css_task_iter_next(&it))) {
+<<<<<<< HEAD
 			/* Avoid potential softlockup warning */
 			if ((++i & 1023) == 0)
 				cond_resched();
 			ret = fn(task, arg);
+=======
+			ret = fn(task, arg);
+			/* Avoid potential softlockup warning */
+			cond_resched();
+>>>>>>> aosp/android12-5.10-lts
 		}
 		css_task_iter_end(&it);
 		if (ret) {
@@ -1403,6 +1409,7 @@ out:
 	return lruvec;
 }
 
+<<<<<<< HEAD
 #if defined(CONFIG_CONT_PTE_HUGEPAGE) && CONFIG_CONT_PTE_HUGEPAGE_LRU
 struct lruvec *mem_cgroup_chp_page_lruvec(struct page *page, struct pglist_data *pgdat)
 {
@@ -1443,16 +1450,22 @@ out:
 }
 #endif
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 struct lruvec *page_to_lruvec(struct page *page, pg_data_t *pgdat)
 {
 	struct lruvec *lruvec;
 
+<<<<<<< HEAD
 #if defined(CONFIG_CONT_PTE_HUGEPAGE) && CONFIG_CONT_PTE_HUGEPAGE_LRU
 	if (ContPteCMAHugePageHead(page))
 		lruvec = mem_cgroup_chp_page_lruvec(page, pgdat);
 	else
 #endif
 		lruvec = mem_cgroup_page_lruvec(page, pgdat);
+=======
+	lruvec = mem_cgroup_page_lruvec(page, pgdat);
+>>>>>>> aosp/android12-5.10-lts
 
 	return lruvec;
 }
@@ -1468,7 +1481,10 @@ void do_traversal_all_lruvec(void)
 		spin_lock_irq(&pgdat->lru_lock);
 		memcg = mem_cgroup_iter(NULL, NULL, NULL);
 		do {
+<<<<<<< HEAD
 			/* FIXME: chp lruvec to do! */
+=======
+>>>>>>> aosp/android12-5.10-lts
 			struct lruvec *lruvec = mem_cgroup_lruvec(memcg, pgdat);
 
 			trace_android_vh_do_traversal_lruvec(lruvec);
@@ -2725,6 +2741,7 @@ void mem_cgroup_handle_over_high(void)
 	int nr_retries = MAX_RECLAIM_RETRIES;
 	struct mem_cgroup *memcg;
 	bool in_retry = false;
+	bool record_psi = false;
 
 	if (likely(!nr_pages))
 		return;
@@ -2787,9 +2804,12 @@ retry_reclaim:
 	 * schedule_timeout_killable sets TASK_KILLABLE). This means we don't
 	 * need to account for any ill-begotten jiffies to pay them off later.
 	 */
-	psi_memstall_enter(&pflags);
+	trace_android_vh_mem_cgroup_handle_over_high(&record_psi);
+	if (record_psi)
+		psi_memstall_enter(&pflags);
 	schedule_timeout_killable(penalty_jiffies);
-	psi_memstall_leave(&pflags);
+	if (record_psi)
+		psi_memstall_leave(&pflags);
 
 out:
 	css_put(&memcg->css);
@@ -5622,7 +5642,10 @@ static struct mem_cgroup *mem_cgroup_alloc(void)
 	INIT_LIST_HEAD(&memcg->deferred_split_queue.split_queue);
 	memcg->deferred_split_queue.split_queue_len = 0;
 #endif
+<<<<<<< HEAD
 #endif
+=======
+>>>>>>> aosp/android12-5.10-lts
 	spin_lock(&memcg_idr_lock);
 	idr_replace(&mem_cgroup_idr, memcg, memcg->id.id);
 	spin_unlock(&memcg_idr_lock);
@@ -6637,6 +6660,9 @@ static ssize_t memory_high_write(struct kernfs_open_file *of,
 		unsigned long nr_pages = page_counter_read(&memcg->memory);
 		unsigned long reclaimed;
 
+		if (high != READ_ONCE(memcg->memory.high))
+			break;
+
 		if (nr_pages <= high)
 			break;
 
@@ -6684,6 +6710,9 @@ static ssize_t memory_max_write(struct kernfs_open_file *of,
 
 	for (;;) {
 		unsigned long nr_pages = page_counter_read(&memcg->memory);
+
+		if (max != READ_ONCE(memcg->memory.max))
+			break;
 
 		if (nr_pages <= max)
 			break;

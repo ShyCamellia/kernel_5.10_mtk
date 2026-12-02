@@ -245,6 +245,10 @@ static int i2c_demux_pinctrl_probe(struct platform_device *pdev)
 		props[i].value = devm_kstrdup(&pdev->dev, "ok", GFP_KERNEL);
 		if (!props[i].name || !props[i].value) {
 			err = -ENOMEM;
+<<<<<<< HEAD
+=======
+			of_node_put(adap_np);
+>>>>>>> aosp/android12-5.10-lts
 			goto err_rollback;
 		}
 		props[i].length = 3;

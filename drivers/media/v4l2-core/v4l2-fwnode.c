@@ -585,6 +585,11 @@ int v4l2_fwnode_parse_link(struct fwnode_handle *fwnode,
 	link->remote_node = fwnode_graph_get_port_parent(fwnode);
 	if (!link->remote_node)
 		goto err_put_remote_endpoint;
+<<<<<<< HEAD
+=======
+
+	fwnode_handle_put(fwnode);
+>>>>>>> aosp/android12-5.10-lts
 
 	return 0;
 

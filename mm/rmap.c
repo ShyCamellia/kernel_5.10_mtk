@@ -208,7 +208,11 @@ int __anon_vma_prepare(struct vm_area_struct *vma)
 	/* page_table_lock to protect against threads */
 	spin_lock(&mm->page_table_lock);
 	if (likely(!vma->anon_vma)) {
-		vma->anon_vma = anon_vma;
+		/*
+		 * Make anon_vma fields visible before anon_vma is published.
+		 * Paired with an address dependency in reusable_anon_vma().
+		 */
+		smp_store_release(&vma->anon_vma, anon_vma);
 		anon_vma_chain_link(vma, avc, anon_vma);
 		anon_vma->num_active_vmas++;
 		allocated = NULL;
@@ -297,6 +301,7 @@ int anon_vma_clone(struct vm_area_struct *dst, struct vm_area_struct *src)
 		/*
 		 * Reuse existing anon_vma if it has no vma and only one
 		 * anon_vma child.
+<<<<<<< HEAD
 		 *
 		 * Root anon_vma is never reused:
 		 *
@@ -304,6 +309,15 @@ int anon_vma_clone(struct vm_area_struct *dst, struct vm_area_struct *src)
 		 */
 		if (!dst->anon_vma && src->anon_vma &&
 		    anon_vma->num_children < 2 &&anon_vma->num_active_vmas == 0)
+=======
+		 *
+		 * Root anon_vma is never reused:
+		 * it has self-parent reference and at least one child.
+		 */
+		if (!dst->anon_vma && src->anon_vma &&
+		    anon_vma->num_children < 2 &&
+		    anon_vma->num_active_vmas == 0)
+>>>>>>> aosp/android12-5.10-lts
 			dst->anon_vma = anon_vma;
 	}
 	if (dst->anon_vma)
@@ -419,6 +433,10 @@ void unlink_anon_vmas(struct vm_area_struct *vma)
 	}
 	if (vma->anon_vma)
 		vma->anon_vma->num_active_vmas--;
+<<<<<<< HEAD
+=======
+
+>>>>>>> aosp/android12-5.10-lts
 	unlock_anon_vma_root(root);
 
 	/*
@@ -801,6 +819,7 @@ static bool page_referenced_one(struct page *page, struct vm_area_struct *vma,
 		}
 
 		if (pvmw.pte) {
+<<<<<<< HEAD
 #ifdef CONFIG_CONT_PTE_HUGEPAGE
 			if (ContPteHugePageHead(pvmw.page) &&
 			    pte_cont(READ_ONCE(*pvmw.pte))) {
@@ -825,6 +844,8 @@ new_formed_cont_pte:
 				continue;
 			}
 #endif
+=======
+>>>>>>> aosp/android12-5.10-lts
 			trace_android_vh_look_around(&pvmw, page, vma, &referenced);
 			if (ptep_clear_flush_young_notify(vma, address,
 						pvmw.pte)) {
@@ -1509,6 +1530,15 @@ static bool try_to_unmap_one(struct page *page, struct vm_area_struct *vma,
 	if (flags & TTU_SYNC)
 		pvmw.flags = PVMW_SYNC;
 
+	/*
+	 * When racing against e.g. zap_pte_range() on another cpu,
+	 * in between its ptep_get_and_clear_full() and page_remove_rmap(),
+	 * try_to_unmap() may return false when it is about to become true,
+	 * if page table locking is skipped: use TTU_SYNC to wait for that.
+	 */
+	if (flags & TTU_SYNC)
+		pvmw.flags = PVMW_SYNC;
+
 	/* munlock has nothing to gain from examining un-locked vmas */
 	if ((flags & TTU_MUNLOCK) && !(vma->vm_flags & VM_LOCKED))
 		return true;
@@ -2000,6 +2030,7 @@ bool try_to_unmap(struct page *page, enum ttu_flags flags)
 	else
 		rmap_walk(page, &rwc);
 
+<<<<<<< HEAD
 #ifdef CONFIG_CONT_PTE_HUGEPAGE
 	/* page_mapcount is not reliable for cont_pte pages */
 	if (ContPteHugePageHead(page) && PageAnon(page)) {
@@ -2020,6 +2051,17 @@ bool try_to_unmap(struct page *page, enum ttu_flags flags)
 	return !page_mapcount(page);
 }
 
+=======
+	/*
+	 * When racing against e.g. zap_pte_range() on another cpu,
+	 * in between its ptep_get_and_clear_full() and page_remove_rmap(),
+	 * try_to_unmap() may return false when it is about to become true,
+	 * if page table locking is skipped: use TTU_SYNC to wait for that.
+	 */
+	return !page_mapcount(page);
+}
+
+>>>>>>> aosp/android12-5.10-lts
 /**
  * try_to_munlock - try to munlock a page
  * @page: the page to be munlocked

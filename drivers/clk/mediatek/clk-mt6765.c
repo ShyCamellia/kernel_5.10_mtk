@@ -1488,8 +1488,14 @@ static int clk_mt6765_audio_probe(struct platform_device *pdev)
 
 	clk_data = mtk_alloc_clk_data(CLK_AUDIO_NR_CLK);
 
+<<<<<<< HEAD
 	mtk_clk_register_gates(node, audio_clks,
 			       ARRAY_SIZE(audio_clks), clk_data);
+=======
+	clk_data = mtk_alloc_clk_data(CLK_IFR_NR_CLK);
+	if (!clk_data)
+		return -ENOMEM;
+>>>>>>> aosp/android12-5.10-lts
 
 	r = of_clk_add_provider(node, of_clk_src_onecell_get, clk_data);
 

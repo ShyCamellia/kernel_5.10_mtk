@@ -279,6 +279,10 @@ static void nci_core_conn_close_rsp_packet(struct nci_dev *ndev,
 			list_del(&conn_info->list);
 			if (conn_info == ndev->rf_conn_info)
 				ndev->rf_conn_info = NULL;
+<<<<<<< HEAD
+=======
+			devm_kfree(&ndev->nfc_dev->dev, conn_info->dest_params);
+>>>>>>> aosp/android12-5.10-lts
 			devm_kfree(&ndev->nfc_dev->dev, conn_info);
 		}
 	}

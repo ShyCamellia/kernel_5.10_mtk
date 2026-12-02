@@ -155,7 +155,11 @@ err:
 
 void dwc3_host_exit(struct dwc3 *dwc)
 {
+<<<<<<< HEAD
 	dwc3_enable_susphy(dwc, false);
+=======
+	dwc3_enable_susphy(dwc, true);
+>>>>>>> aosp/android12-5.10-lts
 	platform_device_unregister(dwc->xhci);
 	dwc->xhci = NULL;
 }

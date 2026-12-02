@@ -172,9 +172,14 @@ static int ehl_serial_setup(struct lpss8250 *lpss, struct uart_port *port)
 
 static void ehl_serial_exit(struct lpss8250 *lpss)
 {
+<<<<<<< HEAD
 	struct uart_8250_port *up = serial8250_get_port(lpss->data.line);
 
 	up->dma = NULL;
+=======
+	if (lpss->data.line >= 0)
+		serial8250_get_port(lpss->data.line)->dma = NULL;
+>>>>>>> aosp/android12-5.10-lts
 }
 
 #ifdef CONFIG_SERIAL_8250_DMA
@@ -321,6 +326,8 @@ static int lpss8250_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 		return ret;
 
 	lpss->board = (struct lpss8250_board *)id->driver_data;
+	/* for tests in lpss->board->exit() */
+	lpss->data.line = -1;
 
 	memset(&uart, 0, sizeof(struct uart_8250_port));
 

@@ -131,6 +131,7 @@ static struct __coeff lm25066_coeff[][PSC_NUM_CLASSES + 2] = {
 			.R = -2,
 		},
 		[PSC_CURRENT_IN] = {
+<<<<<<< HEAD
 			.m = 10742,
 			.b = 1552,
 			.R = -2,
@@ -148,6 +149,25 @@ static struct __coeff lm25066_coeff[][PSC_NUM_CLASSES + 2] = {
 		[PSC_POWER_L] = {
 			.m = 612,
 			.b = 11202,
+=======
+			.m = 5456,
+			.b = 2118,
+			.R = -2,
+		},
+		[PSC_CURRENT_IN_L] = {
+			.m = 10742,
+			.b = 1552,
+			.R = -2,
+		},
+		[PSC_POWER] = {
+			.m = 612,
+			.b = 11202,
+			.R = -3,
+		},
+		[PSC_POWER_L] = {
+			.m = 1204,
+			.b = 8524,
+>>>>>>> aosp/android12-5.10-lts
 			.R = -3,
 		},
 		[PSC_TEMPERATURE] = {
@@ -166,6 +186,7 @@ static struct __coeff lm25066_coeff[][PSC_NUM_CLASSES + 2] = {
 			.R = -2,
 		},
 		[PSC_CURRENT_IN] = {
+<<<<<<< HEAD
 			.m = 10753,
 			.b = -1200,
 			.R = -2,
@@ -183,6 +204,25 @@ static struct __coeff lm25066_coeff[][PSC_NUM_CLASSES + 2] = {
 		[PSC_POWER_L] = {
 			.m = 605,
 			.b = -8000,
+=======
+			.m = 5405,
+			.b = -600,
+			.R = -2,
+		},
+		[PSC_CURRENT_IN_L] = {
+			.m = 10753,
+			.b = -1200,
+			.R = -2,
+		},
+		[PSC_POWER] = {
+			.m = 605,
+			.b = -8000,
+			.R = -3,
+		},
+		[PSC_POWER_L] = {
+			.m = 1204,
+			.b = -6000,
+>>>>>>> aosp/android12-5.10-lts
 			.R = -3,
 		},
 		[PSC_TEMPERATURE] = {
@@ -201,23 +241,23 @@ static struct __coeff lm25066_coeff[][PSC_NUM_CLASSES + 2] = {
 			.R = -2,
 		},
 		[PSC_CURRENT_IN] = {
-			.m = 15076,
-			.b = -504,
-			.R = -2,
-		},
-		[PSC_CURRENT_IN_L] = {
 			.m = 7645,
 			.b = 100,
 			.R = -2,
 		},
+		[PSC_CURRENT_IN_L] = {
+			.m = 15076,
+			.b = -504,
+			.R = -2,
+		},
 		[PSC_POWER] = {
-			.m = 1701,
-			.b = -4000,
+			.m = 861,
+			.b = -965,
 			.R = -3,
 		},
 		[PSC_POWER_L] = {
-			.m = 861,
-			.b = -965,
+			.m = 1701,
+			.b = -4000,
 			.R = -3,
 		},
 		[PSC_TEMPERATURE] = {
@@ -497,18 +537,20 @@ static int lm25066_probe(struct i2c_client *client)
 	info->m[PSC_VOLTAGE_OUT] = coeff[PSC_VOLTAGE_OUT].m;
 	info->b[PSC_VOLTAGE_OUT] = coeff[PSC_VOLTAGE_OUT].b;
 	info->R[PSC_VOLTAGE_OUT] = coeff[PSC_VOLTAGE_OUT].R;
-	info->R[PSC_CURRENT_IN] = coeff[PSC_CURRENT_IN].R;
-	info->R[PSC_POWER] = coeff[PSC_POWER].R;
 	if (config & LM25066_DEV_SETUP_CL) {
 		info->m[PSC_CURRENT_IN] = coeff[PSC_CURRENT_IN_L].m;
 		info->b[PSC_CURRENT_IN] = coeff[PSC_CURRENT_IN_L].b;
+		info->R[PSC_CURRENT_IN] = coeff[PSC_CURRENT_IN_L].R;
 		info->m[PSC_POWER] = coeff[PSC_POWER_L].m;
 		info->b[PSC_POWER] = coeff[PSC_POWER_L].b;
+		info->R[PSC_POWER] = coeff[PSC_POWER_L].R;
 	} else {
 		info->m[PSC_CURRENT_IN] = coeff[PSC_CURRENT_IN].m;
 		info->b[PSC_CURRENT_IN] = coeff[PSC_CURRENT_IN].b;
+		info->R[PSC_CURRENT_IN] = coeff[PSC_CURRENT_IN].R;
 		info->m[PSC_POWER] = coeff[PSC_POWER].m;
 		info->b[PSC_POWER] = coeff[PSC_POWER].b;
+		info->R[PSC_POWER] = coeff[PSC_POWER].R;
 	}
 
 	return pmbus_do_probe(client, info);

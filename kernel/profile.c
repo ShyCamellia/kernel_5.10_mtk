@@ -476,7 +476,11 @@ read_profile(struct file *file, char __user *buf, size_t count, loff_t *ppos)
 	unsigned long p = *ppos;
 	ssize_t read;
 	char *pnt;
+<<<<<<< HEAD
 	unsigned long sample_step = 1UL << prof_shift;
+=======
+	unsigned int sample_step = (unsigned int)(1UL << prof_shift);
+>>>>>>> aosp/android12-5.10-lts
 
 	profile_flip_buffers();
 	if (p >= (prof_len+1)*sizeof(unsigned int))

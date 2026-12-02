@@ -287,11 +287,15 @@ out:
 static int rxrpc_send_data(struct rxrpc_sock *rx,
 			   struct rxrpc_call *call,
 			   struct msghdr *msg, size_t len,
+<<<<<<< HEAD
 			   rxrpc_notify_end_tx_t notify_end_tx,
 			   bool *_dropped_lock)
+=======
+			   rxrpc_notify_end_tx_t notify_end_tx)
+	__releases(&call->user_mutex)
+>>>>>>> aosp/android12-5.10-lts
 {
 	struct rxrpc_skb_priv *sp;
-	struct sk_buff *skb;
 	struct sock *sk = &rx->sk;
 	enum rxrpc_call_state state;
 	long timeo;
@@ -325,11 +329,16 @@ reload:
 			goto maybe_error;
 	}
 
+<<<<<<< HEAD
 	skb = call->tx_pending;
 	call->tx_pending = NULL;
 	rxrpc_see_skb(skb, rxrpc_skb_seen);
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 	do {
+		struct sk_buff *skb = call->tx_pending;
+
 		/* Check to see if there's a ping ACK to reply to. */
 		if (call->ackr_reason == RXRPC_ACK_PING_RESPONSE)
 			rxrpc_send_ack_packet(call, false, NULL);
@@ -386,6 +395,9 @@ reload:
 			       sp->remain);
 
 			skb->ip_summed = CHECKSUM_UNNECESSARY;
+			call->tx_pending = skb;
+		} else {
+			rxrpc_see_skb(skb, rxrpc_skb_seen);
 		}
 
 		_debug("append");
@@ -449,13 +461,13 @@ reload:
 			ret = call->security->secure_packet(
 				call, skb, skb->mark, skb->head);
 			if (ret < 0)
-				goto out;
+				goto out_unlock;
 
 			ret = rxrpc_queue_packet(rx, call, skb,
 						 !msg_data_left(msg) && !more,
 						 notify_end_tx);
 			/* Should check for failure here */
-			skb = NULL;
+			call->tx_pending = NULL;
 		}
 	} while (msg_data_left(msg) > 0);
 
@@ -467,30 +479,39 @@ success:
 			ret = call->error;
 		read_unlock_bh(&call->state_lock);
 	}
+<<<<<<< HEAD
 out:
 	call->tx_pending = skb;
+=======
+out_unlock:
+	mutex_unlock(&call->user_mutex);
+>>>>>>> aosp/android12-5.10-lts
 	_leave(" = %d", ret);
 	return ret;
 
 call_terminated:
-	rxrpc_free_skb(skb, rxrpc_skb_freed);
-	_leave(" = %d", call->error);
-	return call->error;
+	ret = call->error;
+	goto out_unlock;
 
 maybe_error:
 	if (copied)
 		goto success;
-	goto out;
+	goto out_unlock;
 
 efault:
 	ret = -EFAULT;
+<<<<<<< HEAD
 	goto out;
+=======
+	goto out_unlock;
+>>>>>>> aosp/android12-5.10-lts
 
 wait_for_space:
 	ret = -EAGAIN;
 	if (msg->msg_flags & MSG_DONTWAIT)
 		goto maybe_error;
 	mutex_unlock(&call->user_mutex);
+<<<<<<< HEAD
 	*_dropped_lock = true;
 	ret = rxrpc_wait_for_tx_window(rx, call, &timeo,
 				       msg->msg_flags & MSG_WAITALL);
@@ -500,12 +521,30 @@ wait_for_space:
 		if (mutex_lock_interruptible(&call->user_mutex) < 0) {
 			ret = sock_intr_errno(timeo);
 			goto maybe_error;
+=======
+
+	ret = rxrpc_wait_for_tx_window(rx, call, &timeo,
+				       msg->msg_flags & MSG_WAITALL);
+	if (ret < 0)
+		goto out_nolock;
+	if (call->interruptibility == RXRPC_INTERRUPTIBLE) {
+		if (mutex_lock_interruptible(&call->user_mutex) < 0) {
+			ret = sock_intr_errno(timeo);
+			goto out_nolock;
+>>>>>>> aosp/android12-5.10-lts
 		}
 	} else {
 		mutex_lock(&call->user_mutex);
 	}
+<<<<<<< HEAD
 	*_dropped_lock = false;
 	goto reload;
+=======
+	goto reload;
+out_nolock:
+	_leave(" = %d [intr]", ret);
+	return copied ?: ret;
+>>>>>>> aosp/android12-5.10-lts
 }
 
 /*
@@ -641,7 +680,7 @@ rxrpc_new_client_call_for_sendmsg(struct rxrpc_sock *rx, struct msghdr *msg,
 
 	memset(&cp, 0, sizeof(cp));
 	cp.local		= rx->local;
-	cp.key			= rx->key;
+	cp.key			= key;
 	cp.security_level	= rx->min_sec_level;
 	cp.exclusive		= rx->exclusive | p->exclusive;
 	cp.upgrade		= p->upgrade;
@@ -777,7 +816,12 @@ int rxrpc_do_sendmsg(struct rxrpc_sock *rx, struct msghdr *msg, size_t len)
 	} else if (p.command != RXRPC_CMD_SEND_DATA) {
 		ret = -EINVAL;
 	} else {
+<<<<<<< HEAD
 		ret = rxrpc_send_data(rx, call, msg, len, NULL, &dropped_lock);
+=======
+		ret = rxrpc_send_data(rx, call, msg, len, NULL);
+		goto error_put;
+>>>>>>> aosp/android12-5.10-lts
 	}
 
 out_put_unlock:
@@ -828,8 +872,13 @@ int rxrpc_kernel_send_data(struct socket *sock, struct rxrpc_call *call,
 	case RXRPC_CALL_SERVER_ACK_REQUEST:
 	case RXRPC_CALL_SERVER_SEND_REPLY:
 		ret = rxrpc_send_data(rxrpc_sk(sock->sk), call, msg, len,
+<<<<<<< HEAD
 				      notify_end_tx, &dropped_lock);
 		break;
+=======
+				      notify_end_tx);
+		goto out;
+>>>>>>> aosp/android12-5.10-lts
 	case RXRPC_CALL_COMPLETE:
 		read_lock_bh(&call->state_lock);
 		ret = call->error;
@@ -842,8 +891,13 @@ int rxrpc_kernel_send_data(struct socket *sock, struct rxrpc_call *call,
 		break;
 	}
 
+<<<<<<< HEAD
 	if (!dropped_lock)
 		mutex_unlock(&call->user_mutex);
+=======
+	mutex_unlock(&call->user_mutex);
+out:
+>>>>>>> aosp/android12-5.10-lts
 	_leave(" = %d", ret);
 	return ret;
 }

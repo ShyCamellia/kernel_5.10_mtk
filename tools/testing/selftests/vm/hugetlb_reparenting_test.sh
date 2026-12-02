@@ -19,7 +19,11 @@ fi
 if [[ $cgroup2 ]]; then
   CGROUP_ROOT=$(mount -t cgroup2 | head -1 | awk '{print $3}')
   if [[ -z "$CGROUP_ROOT" ]]; then
+<<<<<<< HEAD
     CGROUP_ROOT=/dev/cgroup/memory
+=======
+    CGROUP_ROOT=$(mktemp -d)
+>>>>>>> aosp/android12-5.10-lts
     mount -t cgroup2 none $CGROUP_ROOT
     do_umount=1
   fi

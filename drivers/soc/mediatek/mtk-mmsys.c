@@ -5,7 +5,10 @@
  */
 
 #include <linux/device.h>
+<<<<<<< HEAD
 #include <linux/module.h>
+=======
+>>>>>>> aosp/android12-5.10-lts
 #include <linux/io.h>
 #include <linux/of_device.h>
 #include <linux/platform_device.h>

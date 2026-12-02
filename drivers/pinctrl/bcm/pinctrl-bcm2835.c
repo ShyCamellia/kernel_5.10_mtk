@@ -1247,7 +1247,10 @@ static int bcm2835_pinctrl_probe(struct platform_device *pdev)
 	pc->pctl_desc = *pdata->pctl_desc;
 	pc->pctl_dev = devm_pinctrl_register(dev, &pc->pctl_desc, pc);
 	if (IS_ERR(pc->pctl_dev)) {
+<<<<<<< HEAD
 		gpiochip_remove(&pc->gpio_chip);
+=======
+>>>>>>> aosp/android12-5.10-lts
 		return PTR_ERR(pc->pctl_dev);
 	}
 

@@ -37,6 +37,7 @@
 #include <linux/spinlock.h>
 #include <linux/errno.h>
 #include <linux/string.h>
+#include <linux/stringify.h>
 #include <linux/types.h>
 #include <linux/pgtable.h>
 #include <linux/instrumentation.h>
@@ -94,12 +95,21 @@ DECLARE_STATIC_CALL(xen_hypercall, xen_hypercall_func);
 #ifdef MODULE
 #define __ADDRESSABLE_xen_hypercall
 #else
+<<<<<<< HEAD
 #define __ADDRESSABLE_xen_hypercall __ADDRESSABLE_ASM_STR(__SCK__xen_hypercall)
+=======
+#define __ADDRESSABLE_xen_hypercall \
+	__stringify(.global STATIC_CALL_KEY(xen_hypercall);)
+>>>>>>> aosp/android12-5.10-lts
 #endif
 
 #define __HYPERCALL					\
 	__ADDRESSABLE_xen_hypercall			\
+<<<<<<< HEAD
 	"call __SCT__xen_hypercall"
+=======
+	__stringify(call STATIC_CALL_TRAMP(xen_hypercall))
+>>>>>>> aosp/android12-5.10-lts
 
 #define __HYPERCALL_ENTRY(x)	"a" (x)
 

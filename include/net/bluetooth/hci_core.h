@@ -1625,8 +1625,11 @@ static inline struct smp_irk *hci_get_irk(struct hci_dev *hdev,
 static inline int hci_check_conn_params(u16 min, u16 max, u16 latency,
 					u16 to_multiplier)
 {
+<<<<<<< HEAD
 	u16 max_latency;
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 	if (min > max) {
 		BT_WARN("min %d > max %d", min, max);
 		return -EINVAL;
@@ -1641,6 +1644,7 @@ static inline int hci_check_conn_params(u16 min, u16 max, u16 latency,
 		BT_WARN("max %d > 3200", max);
 		return -EINVAL;
 	}
+<<<<<<< HEAD
 
 	if (to_multiplier < 10) {
 		BT_WARN("to_multiplier %d < 10", to_multiplier);
@@ -1665,6 +1669,27 @@ static inline int hci_check_conn_params(u16 min, u16 max, u16 latency,
 
 	if (latency > max_latency) {
 		BT_WARN("latency %d > max_latency %d", latency, max_latency);
+=======
+
+	if (to_multiplier < 10) {
+		BT_WARN("to_multiplier %d < 10", to_multiplier);
+		return -EINVAL;
+	}
+
+	if (to_multiplier > 3200) {
+		BT_WARN("to_multiplier %d > 3200", to_multiplier);
+		return -EINVAL;
+	}
+
+	if (latency > 499) {
+		BT_WARN("latency %d > 499", latency);
+		return -EINVAL;
+	}
+
+	if ((latency + 1) * max >= to_multiplier * 4) {
+		BT_WARN("latency %d, max %d and timeout %d are incompatible",
+			latency, max, to_multiplier);
+>>>>>>> aosp/android12-5.10-lts
 		return -EINVAL;
 	}
 

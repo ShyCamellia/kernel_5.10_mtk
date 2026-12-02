@@ -46,12 +46,20 @@ int sdei_unregister_ghes(struct ghes *ghes);
 /* For use by arch code when CPU hotplug notifiers are not appropriate. */
 int sdei_mask_local_cpu(void);
 int sdei_unmask_local_cpu(void);
+<<<<<<< HEAD
 void __init sdei_init(void);
+=======
+void __init acpi_sdei_init(void);
+>>>>>>> aosp/android12-5.10-lts
 void sdei_handler_abort(void);
 #else
 static inline int sdei_mask_local_cpu(void) { return 0; }
 static inline int sdei_unmask_local_cpu(void) { return 0; }
+<<<<<<< HEAD
 static inline void sdei_init(void) { }
+=======
+static inline void acpi_sdei_init(void) { }
+>>>>>>> aosp/android12-5.10-lts
 static inline void sdei_handler_abort(void) { }
 #endif /* CONFIG_ARM_SDE_INTERFACE */
 

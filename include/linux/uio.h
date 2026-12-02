@@ -26,6 +26,12 @@ enum iter_type {
 	ITER_DISCARD = 64,
 };
 
+<<<<<<< HEAD
+=======
+#define ITER_SOURCE	1	// == WRITE
+#define ITER_DEST	0	// == READ
+
+>>>>>>> aosp/android12-5.10-lts
 struct iov_iter_state {
 	size_t iov_offset;
 	size_t count;

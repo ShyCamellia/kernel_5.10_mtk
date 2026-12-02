@@ -119,6 +119,9 @@ struct scan_control {
 	unsigned int memcg_low_reclaim:1;
 	unsigned int memcg_low_skipped:1;
 
+	/* Shared cgroup tree walk failed, rescan the whole tree */
+	unsigned int memcg_full_walk:1;
+
 	unsigned int hibernation_mode:1;
 
 	/* One of the zones is ready for compaction */
@@ -1033,10 +1036,13 @@ static enum page_references page_check_references(struct page *page,
 	int ret = 0;
 
 	trace_android_vh_page_should_be_protected(page, &should_protect);
+<<<<<<< HEAD
 #ifdef CONFIG_CONT_PTE_HUGEPAGE
 	if (ContPteHugePageSkipMassiveMapped(page))
 		should_protect = 1;
 #endif
+=======
+>>>>>>> aosp/android12-5.10-lts
 	if (unlikely(should_protect))
 		return PAGEREF_ACTIVATE;
 
@@ -1406,10 +1412,13 @@ static unsigned int shrink_page_list(struct list_head *page_list,
 				flags |= TTU_SPLIT_HUGE_PMD;
 			if (!ignore_references)
 				trace_android_vh_page_trylock_set(page);
+<<<<<<< HEAD
 #ifdef CONFIG_CONT_PTE_HUGEPAGE
 			/* don't struggle with doublemap cont_pte pages */
 			if ((ContPteHugePageHead(page) && ContPteHugePageDoubleMap(page)) || !try_to_unmap(page, flags)) {
 #else
+=======
+>>>>>>> aosp/android12-5.10-lts
 			if (!try_to_unmap(page, flags)) {
 #endif
 				stat->nr_unmap_fail += nr_pages;
@@ -1560,6 +1569,7 @@ free_it:
 		 * appear not as the counts should be low
 		 */
 		trace_android_vh_page_trylock_clear(page);
+<<<<<<< HEAD
 		if (unlikely(PageTransHuge(page))) {
 #if defined(CONFIG_CONT_PTE_HUGEPAGE) && CONFIG_POOL_ASYNC_RECLAIM
 			if (sc->gfp_mask & POOL_USER_ALLOC_MASK &&
@@ -1570,6 +1580,9 @@ free_it:
 						     current->pid,
 						     nr_reclaimed);
 #endif
+=======
+		if (unlikely(PageTransHuge(page)))
+>>>>>>> aosp/android12-5.10-lts
 			destroy_compound_page(page);
 		}
 		else
@@ -1601,16 +1614,24 @@ keep_locked:
 		/*
 		 * The page with trylock-bit will be added ret_pages and
 		 * handled in trace_android_vh_handle_failed_page_trylock.
+<<<<<<< HEAD
 		 * If the page carried with trylock-bit after unlocked by
 		 * shrink_page_list will cause some error-issues in other
+=======
+		 * In the progress[unlock_page, handled], the page carried
+		 * with trylock-bit will cause some error-issues in other
+>>>>>>> aosp/android12-5.10-lts
 		 * scene, so clear trylock-bit here.
 		 * trace_android_vh_page_trylock_get_result will clear
 		 * trylock-bit and return if page tyrlock failed in
 		 * reclaim-process. Here we just want to clear trylock-bit
 		 * so that ignore page_trylock_result.
+<<<<<<< HEAD
 		 * TODO: trace_android_vh_page_trylock_get_result should be
 		 * changed to a different hook which correctly reflects the
 		 * usage here, which is to clear the try-lock bit.
+=======
+>>>>>>> aosp/android12-5.10-lts
 		 */
 		trace_android_vh_page_trylock_get_result(page, &page_trylock_result);
 		unlock_page(page);
@@ -2270,6 +2291,7 @@ static void shrink_active_list(unsigned long nr_to_scan,
 		}
 
 		trace_android_vh_page_referenced_check_bypass(page, nr_to_scan, lru, &bypass);
+<<<<<<< HEAD
 
 #ifdef CONFIG_CONT_PTE_HUGEPAGE
 		if (ContPteHugePageSkipMassiveMapped(page))
@@ -2279,6 +2301,8 @@ static void shrink_active_list(unsigned long nr_to_scan,
 		if (ContPteHugePageHead(page) && PageDoubleMap(page))
 			bypass = 1;
 #endif
+=======
+>>>>>>> aosp/android12-5.10-lts
 		if (bypass)
 			goto skip_page_referenced;
 		trace_android_vh_page_trylock_set(page);
@@ -2749,6 +2773,7 @@ static void shrink_lruvec(struct lruvec *lruvec, struct scan_control *sc)
 	unsigned long nr_to_reclaim = sc->nr_to_reclaim;
 	bool proportional_reclaim;
 	struct blk_plug plug;
+<<<<<<< HEAD
 
 
 #if defined(CONFIG_CONT_PTE_HUGEPAGE) && CONFIG_POOL_ASYNC_RECLAIM
@@ -2760,6 +2785,8 @@ static void shrink_lruvec(struct lruvec *lruvec, struct scan_control *sc)
 		}
 	}
 #endif
+=======
+>>>>>>> aosp/android12-5.10-lts
 
 	get_scan_count(lruvec, sc, nr);
 
@@ -2777,6 +2804,7 @@ static void shrink_lruvec(struct lruvec *lruvec, struct scan_control *sc)
 	 * abort proportional reclaim if either the file or anon lru has already
 	 * dropped to zero at the first pass.
 	 */
+<<<<<<< HEAD
 #if defined(CONFIG_CONT_PTE_HUGEPAGE) && CONFIG_POOL_ASYNC_RECLAIM
 	proportional_reclaim = (!cgroup_reclaim(sc) && !current_is_kswapd() &&
 				sc->priority == DEF_PRIORITY &&
@@ -2785,6 +2813,10 @@ static void shrink_lruvec(struct lruvec *lruvec, struct scan_control *sc)
 	proportional_reclaim = (!cgroup_reclaim(sc) && !current_is_kswapd() &&
 				sc->priority == DEF_PRIORITY);
 #endif
+=======
+	proportional_reclaim = (!cgroup_reclaim(sc) && !current_is_kswapd() &&
+				sc->priority == DEF_PRIORITY);
+>>>>>>> aosp/android12-5.10-lts
 
 	blk_start_plug(&plug);
 	while (nr[LRU_INACTIVE_ANON] || nr[LRU_ACTIVE_FILE] ||
@@ -2807,7 +2839,7 @@ static void shrink_lruvec(struct lruvec *lruvec, struct scan_control *sc)
 			}
 		}
 
-		cond_resched();
+		cond_resched_tasks_rcu_qs();
 
 		if (nr_reclaimed < nr_to_reclaim || proportional_reclaim)
 			continue;
@@ -2964,9 +2996,25 @@ static inline bool should_continue_reclaim(struct pglist_data *pgdat,
 static void shrink_node_memcgs(pg_data_t *pgdat, struct scan_control *sc)
 {
 	struct mem_cgroup *target_memcg = sc->target_mem_cgroup;
+	struct mem_cgroup_reclaim_cookie reclaim = {
+		.pgdat = pgdat,
+	};
+	struct mem_cgroup_reclaim_cookie *partial = &reclaim;
 	struct mem_cgroup *memcg;
 
-	memcg = mem_cgroup_iter(target_memcg, NULL, NULL);
+	/*
+	 * In most cases, direct reclaimers can do partial walks
+	 * through the cgroup tree, using an iterator state that
+	 * persists across invocations. This strikes a balance between
+	 * fairness and allocation latency.
+	 *
+	 * For kswapd, reliable forward progress is more important
+	 * than a quick return to idle. Always do full walks.
+	 */
+	if (current_is_kswapd() || sc->memcg_full_walk)
+		partial = NULL;
+
+	memcg = mem_cgroup_iter(target_memcg, NULL, partial);
 	do {
 		struct lruvec *lruvec;
 		unsigned long reclaimed;
@@ -3033,7 +3081,12 @@ static void shrink_node_memcgs(pg_data_t *pgdat, struct scan_control *sc)
 			   sc->nr_scanned - scanned,
 			   sc->nr_reclaimed - reclaimed);
 
-	} while ((memcg = mem_cgroup_iter(target_memcg, memcg, NULL)));
+		/* If partial walks are allowed, bail once goal is reached */
+		if (partial && sc->nr_reclaimed >= sc->nr_to_reclaim) {
+			mem_cgroup_iter_break(target_memcg, memcg);
+			break;
+		}
+	} while ((memcg = mem_cgroup_iter(target_memcg, memcg, partial)));
 }
 
 static void shrink_node(pg_data_t *pgdat, struct scan_control *sc)
@@ -3495,6 +3548,21 @@ retry:
 	/* Aborted reclaim to try compaction? don't OOM, then */
 	if (sc->compaction_ready)
 		return 1;
+
+	/*
+	 * In most cases, direct reclaimers can do partial walks
+	 * through the cgroup tree to meet the reclaim goal while
+	 * keeping latency low. Since the iterator state is shared
+	 * among all direct reclaim invocations (to retain fairness
+	 * among cgroups), though, high concurrency can result in
+	 * individual threads not seeing enough cgroups to make
+	 * meaningful forward progress. Avoid false OOMs in this case.
+	 */
+	if (!sc->memcg_full_walk) {
+		sc->priority = initial_priority;
+		sc->memcg_full_walk = 1;
+		goto retry;
+	}
 
 	/*
 	 * We make inactive:active ratio decisions based on the node's
@@ -5033,7 +5101,7 @@ int node_reclaim(struct pglist_data *pgdat, gfp_t gfp_mask, unsigned int order)
 		return NODE_RECLAIM_NOSCAN;
 
 	ret = __node_reclaim(pgdat, gfp_mask, order);
-	clear_bit(PGDAT_RECLAIM_LOCKED, &pgdat->flags);
+	clear_bit_unlock(PGDAT_RECLAIM_LOCKED, &pgdat->flags);
 
 	if (!ret)
 		count_vm_event(PGSCAN_ZONE_RECLAIM_FAILED);

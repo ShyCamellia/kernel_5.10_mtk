@@ -26,9 +26,8 @@
 static struct kmem_cache *cic_entry_slab;
 static struct kmem_cache *dic_entry_slab;
 
-static void *page_array_alloc(struct inode *inode, int nr)
+static void *page_array_alloc(struct f2fs_sb_info *sbi, int nr)
 {
-	struct f2fs_sb_info *sbi = F2FS_I_SB(inode);
 	unsigned int size = sizeof(struct page *) * nr;
 
 	if (likely(size <= sbi->page_array_slab_size))
@@ -36,9 +35,8 @@ static void *page_array_alloc(struct inode *inode, int nr)
 	return f2fs_kzalloc(sbi, size, GFP_NOFS);
 }
 
-static void page_array_free(struct inode *inode, void *pages, int nr)
+static void page_array_free(struct f2fs_sb_info *sbi, void *pages, int nr)
 {
-	struct f2fs_sb_info *sbi = F2FS_I_SB(inode);
 	unsigned int size = sizeof(struct page *) * nr;
 
 	if (!pages)
@@ -161,13 +159,13 @@ int f2fs_init_compress_ctx(struct compress_ctx *cc)
 	if (cc->rpages)
 		return 0;
 
-	cc->rpages = page_array_alloc(cc->inode, cc->cluster_size);
+	cc->rpages = page_array_alloc(F2FS_I_SB(cc->inode), cc->cluster_size);
 	return cc->rpages ? 0 : -ENOMEM;
 }
 
 void f2fs_destroy_compress_ctx(struct compress_ctx *cc, bool reuse)
 {
-	page_array_free(cc->inode, cc->rpages, cc->cluster_size);
+	page_array_free(F2FS_I_SB(cc->inode), cc->rpages, cc->cluster_size);
 	cc->rpages = NULL;
 	cc->nr_rpages = 0;
 	cc->nr_cpages = 0;
@@ -234,14 +232,14 @@ static int lzo_decompress_pages(struct decompress_io_ctx *dic)
 						dic->rbuf, &dic->rlen);
 	if (ret != LZO_E_OK) {
 		printk_ratelimited("%sF2FS-fs (%s): lzo decompress failed, ret:%d\n",
-				KERN_ERR, F2FS_I_SB(dic->inode)->sb->s_id, ret);
+				KERN_ERR, dic->sbi->sb->s_id, ret);
 		return -EIO;
 	}
 
 	if (dic->rlen != PAGE_SIZE << dic->log_cluster_size) {
 		printk_ratelimited("%sF2FS-fs (%s): lzo invalid rlen:%zu, "
 					"expected:%lu\n", KERN_ERR,
-					F2FS_I_SB(dic->inode)->sb->s_id,
+					dic->sbi->sb->s_id,
 					dic->rlen,
 					PAGE_SIZE << dic->log_cluster_size);
 		return -EIO;
@@ -391,15 +389,23 @@ static int lz4_decompress_pages(struct decompress_io_ctx *dic)
 
 	if (ret < 0) {
 		printk_ratelimited("%sF2FS-fs (%s): lz4 decompress failed, ret:%d\n",
-				KERN_ERR, F2FS_I_SB(dic->inode)->sb->s_id, ret);
+				KERN_ERR, dic->sbi->sb->s_id, ret);
 		return -EIO;
 	}
 
+<<<<<<< HEAD
 	if (ret != expected) {
 		printk_ratelimited("%sF2FS-fs (%s): lz4 invalid ret:%d, "
 					"expected:%lu\n", KERN_ERR,
 					F2FS_I_SB(dic->inode)->sb->s_id, ret,
 					expected);
+=======
+	if (ret != PAGE_SIZE << dic->log_cluster_size) {
+		printk_ratelimited("%sF2FS-fs (%s): lz4 invalid ret:%d, "
+					"expected:%lu\n", KERN_ERR,
+					dic->sbi->sb->s_id, ret,
+					PAGE_SIZE << dic->log_cluster_size);
+>>>>>>> aosp/android12-5.10-lts
 		return -EIO;
 	}
 	return 0;
@@ -533,15 +539,14 @@ static int zstd_init_decompress_ctx(struct decompress_io_ctx *dic)
 
 	workspace_size = ZSTD_DStreamWorkspaceBound(max_window_size);
 
-	workspace = f2fs_kvmalloc(F2FS_I_SB(dic->inode),
-					workspace_size, GFP_NOFS);
+	workspace = f2fs_kvmalloc(dic->sbi, workspace_size, GFP_NOFS);
 	if (!workspace)
 		return -ENOMEM;
 
 	stream = ZSTD_initDStream(max_window_size, workspace, workspace_size);
 	if (!stream) {
 		printk_ratelimited("%sF2FS-fs (%s): %s ZSTD_initDStream failed\n",
-				KERN_ERR, F2FS_I_SB(dic->inode)->sb->s_id,
+				KERN_ERR, dic->sbi->sb->s_id,
 				__func__);
 		kvfree(workspace);
 		return -EIO;
@@ -578,7 +583,7 @@ static int zstd_decompress_pages(struct decompress_io_ctx *dic)
 	ret = ZSTD_decompressStream(stream, &outbuf, &inbuf);
 	if (ZSTD_isError(ret)) {
 		printk_ratelimited("%sF2FS-fs (%s): %s ZSTD_compressStream failed, ret: %d\n",
-				KERN_ERR, F2FS_I_SB(dic->inode)->sb->s_id,
+				KERN_ERR, dic->sbi->sb->s_id,
 				__func__, ZSTD_getErrorCode(ret));
 		return -EIO;
 	}
@@ -586,7 +591,7 @@ static int zstd_decompress_pages(struct decompress_io_ctx *dic)
 	if (dic->rlen != outbuf.pos) {
 		printk_ratelimited("%sF2FS-fs (%s): %s ZSTD invalid rlen:%zu, "
 				"expected:%lu\n", KERN_ERR,
-				F2FS_I_SB(dic->inode)->sb->s_id,
+				dic->sbi->sb->s_id,
 				__func__, dic->rlen,
 				PAGE_SIZE << dic->log_cluster_size);
 		return -EIO;
@@ -805,6 +810,7 @@ static void *f2fs_vmap(struct f2fs_sb_info *sbi,
 
 static int f2fs_fixed_input_compress_pages(struct compress_ctx *cc)
 {
+	struct f2fs_sb_info *sbi = F2FS_I_SB(cc->inode);
 	struct f2fs_inode_info *fi = F2FS_I(cc->inode);
 	const struct f2fs_compress_ops *cops =
 				f2fs_cops[fi->i_compress_algorithm];
@@ -822,7 +828,7 @@ static int f2fs_fixed_input_compress_pages(struct compress_ctx *cc)
 	cc->nr_cpages = DIV_ROUND_UP(max_len, PAGE_SIZE);
 	cc->valid_nr_cpages = cc->nr_cpages;
 
-	cc->cpages = page_array_alloc(cc->inode, cc->nr_cpages);
+	cc->cpages = page_array_alloc(sbi, cc->nr_cpages);
 	if (!cc->cpages) {
 		ret = -ENOMEM;
 		goto destroy_compress_ctx;
@@ -871,6 +877,16 @@ static int f2fs_fixed_input_compress_pages(struct compress_ctx *cc)
 
 	new_nr_cpages = DIV_ROUND_UP(cc->clen + COMPRESS_HEADER_SIZE, PAGE_SIZE);
 
+<<<<<<< HEAD
+=======
+	/* Now we're going to cut unnecessary tail pages */
+	new_cpages = page_array_alloc(sbi, new_nr_cpages);
+	if (!new_cpages) {
+		ret = -ENOMEM;
+		goto out_vunmap_cbuf;
+	}
+
+>>>>>>> aosp/android12-5.10-lts
 	/* zero out any unused part of the last page */
 	memset(&cc->cbuf->cdata[cc->clen], 0,
 			(new_nr_cpages * PAGE_SIZE) -
@@ -889,7 +905,13 @@ static int f2fs_fixed_input_compress_pages(struct compress_ctx *cc)
 	if (cops->destroy_compress_ctx)
 		cops->destroy_compress_ctx(cc);
 
+<<<<<<< HEAD
 	cc->valid_nr_cpages = new_nr_cpages;
+=======
+	page_array_free(sbi, cc->cpages, cc->nr_cpages);
+	cc->cpages = new_cpages;
+	cc->nr_cpages = new_nr_cpages;
+>>>>>>> aosp/android12-5.10-lts
 
 	trace_f2fs_compress_pages_end(cc->inode, cc->cluster_idx,
 							cc->clen, ret);
@@ -904,7 +926,7 @@ out_free_cpages:
 		if (cc->cpages[i])
 			f2fs_compress_free_page(cc->cpages[i]);
 	}
-	page_array_free(cc->inode, cc->cpages, cc->nr_cpages);
+	page_array_free(sbi, cc->cpages, cc->nr_cpages);
 	cc->cpages = NULL;
 destroy_compress_ctx:
 	if (cops->destroy_compress_ctx)
@@ -1142,14 +1164,24 @@ static int f2fs_prepare_decomp_mem(struct decompress_io_ctx *dic,
 static void f2fs_release_decomp_mem(struct decompress_io_ctx *dic,
 		bool bypass_destroy_callback, bool pre_alloc);
 
+<<<<<<< HEAD
 static int f2fs_fixed_input_decompress_cluster(struct decompress_io_ctx *dic)
+=======
+void f2fs_decompress_cluster(struct decompress_io_ctx *dic, bool in_task)
+>>>>>>> aosp/android12-5.10-lts
 {
-	struct f2fs_sb_info *sbi = F2FS_I_SB(dic->inode);
+	struct f2fs_sb_info *sbi = dic->sbi;
 	struct f2fs_inode_info *fi = F2FS_I(dic->inode);
 	const struct f2fs_compress_ops *cops =
 			f2fs_cops[fi->i_compress_algorithm];
 	bool bypass_callback = false;
 	int ret;
+<<<<<<< HEAD
+=======
+
+	trace_f2fs_decompress_pages_start(dic->inode, dic->cluster_idx,
+				dic->cluster_size, fi->i_compress_algorithm);
+>>>>>>> aosp/android12-5.10-lts
 
 	if (dic->failed) {
 		ret = -EIO;
@@ -1191,6 +1223,7 @@ static int f2fs_fixed_input_decompress_cluster(struct decompress_io_ctx *dic)
 out_release:
 	f2fs_release_decomp_mem(dic, bypass_callback, false);
 
+<<<<<<< HEAD
 out:
 	return ret;
 };
@@ -1395,6 +1428,9 @@ void f2fs_decompress_cluster(struct decompress_io_ctx *dic, bool in_task)
 		ret = f2fs_fixed_output_decompress_cluster(dic);
 #endif
 
+=======
+out_end_io:
+>>>>>>> aosp/android12-5.10-lts
 	trace_f2fs_decompress_pages_end(dic->inode, dic->cluster_idx,
 							dic->clen, ret);
 	f2fs_decompress_end_io(dic, ret, in_task);
@@ -1411,7 +1447,7 @@ void f2fs_end_read_compressed_page(struct page *page, bool failed,
 {
 	struct decompress_io_ctx *dic =
 			(struct decompress_io_ctx *)page_private(page);
-	struct f2fs_sb_info *sbi = F2FS_I_SB(dic->inode);
+	struct f2fs_sb_info *sbi = dic->sbi;
 
 	dec_page_count(sbi, F2FS_RD_DATA);
 
@@ -1743,6 +1779,7 @@ int f2fs_truncate_partial_cluster(struct inode *inode, u64 from, bool lock)
 							log_cluster_size;
 	int err;
 
+repeat:
 	err = f2fs_is_compressed_cluster(inode, start_idx);
 	if (err < 0)
 		return err;
@@ -1754,12 +1791,11 @@ int f2fs_truncate_partial_cluster(struct inode *inode, u64 from, bool lock)
 	/* truncate compressed cluster */
 	err = f2fs_prepare_compress_overwrite(inode, &pagep,
 						start_idx, &fsdata);
-
-	/* should not be a normal cluster */
-	f2fs_bug_on(F2FS_I_SB(inode), err == 0);
-
-	if (err <= 0)
+	if (err < 0)
 		return err;
+	else if (err == 0)
+		/* the cluster became non-compressed one due to race case */
+		goto repeat;
 
 	if (err > 0) {
 		struct page **rpages = fsdata;
@@ -1857,8 +1893,13 @@ static int f2fs_write_compressed_pages(struct compress_ctx *cc,
 
 	cic->magic = F2FS_COMPRESSED_PAGE_MAGIC;
 	cic->inode = inode;
+<<<<<<< HEAD
 	atomic_set(&cic->pending_pages, cc->valid_nr_cpages);
 	cic->rpages = page_array_alloc(cc->inode, cc->cluster_size);
+=======
+	atomic_set(&cic->pending_pages, cc->nr_cpages);
+	cic->rpages = page_array_alloc(sbi, cc->cluster_size);
+>>>>>>> aosp/android12-5.10-lts
 	if (!cic->rpages)
 		goto out_put_cic;
 
@@ -1966,13 +2007,13 @@ unlock_continue:
 	spin_unlock(&fi->i_size_lock);
 
 	f2fs_put_rpages(cc);
-	page_array_free(cc->inode, cc->cpages, cc->nr_cpages);
+	page_array_free(sbi, cc->cpages, cc->nr_cpages);
 	cc->cpages = NULL;
 	f2fs_destroy_compress_ctx(cc, false);
 	return 0;
 
 out_destroy_crypt:
-	page_array_free(cc->inode, cic->rpages, cc->cluster_size);
+	page_array_free(sbi, cic->rpages, cc->cluster_size);
 
 	for (--i; i >= 0; i--)
 		fscrypt_finalize_bounce_page(&cc->cpages[i]);
@@ -1986,11 +2027,21 @@ out_unlock_op:
 	else
 		f2fs_unlock_op(sbi);
 out_free:
+<<<<<<< HEAD
 	for (i = 0; i < cc->valid_nr_cpages; i++) {
 		f2fs_compress_free_page(cc->cpages[i]);
 		cc->cpages[i] = NULL;
 	}
 	page_array_free(cc->inode, cc->cpages, cc->nr_cpages);
+=======
+	for (i = 0; i < cc->nr_cpages; i++) {
+		if (!cc->cpages[i])
+			continue;
+		f2fs_compress_free_page(cc->cpages[i]);
+		cc->cpages[i] = NULL;
+	}
+	page_array_free(sbi, cc->cpages, cc->nr_cpages);
+>>>>>>> aosp/android12-5.10-lts
 	cc->cpages = NULL;
 	return -EAGAIN;
 }
@@ -2018,7 +2069,7 @@ void f2fs_compress_write_end_io(struct bio *bio, struct page *page)
 		end_page_writeback(cic->rpages[i]);
 	}
 
-	page_array_free(cic->inode, cic->rpages, cic->nr_rpages);
+	page_array_free(sbi, cic->rpages, cic->nr_rpages);
 	kmem_cache_free(cic_entry_slab, cic);
 }
 
@@ -2142,6 +2193,7 @@ static inline bool allow_memalloc_for_decomp(struct f2fs_sb_info *sbi,
 static int f2fs_prepare_decomp_mem(struct decompress_io_ctx *dic,
 		bool pre_alloc)
 {
+<<<<<<< HEAD
 	struct f2fs_sb_info *sbi = F2FS_I_SB(dic->inode);
 	const struct f2fs_compress_ops *cops =
 		f2fs_cops[F2FS_I(dic->inode)->i_compress_algorithm];
@@ -2150,6 +2202,18 @@ static int f2fs_prepare_decomp_mem(struct decompress_io_ctx *dic,
 	if (!allow_memalloc_for_decomp(F2FS_I_SB(dic->inode), pre_alloc))
 		return 0;
 
+=======
+	const struct f2fs_compress_ops *cops = f2fs_cops[dic->compress_algorithm];
+	int i;
+
+	if (!allow_memalloc_for_decomp(dic->sbi, pre_alloc))
+		return 0;
+
+	dic->tpages = page_array_alloc(dic->sbi, dic->cluster_size);
+	if (!dic->tpages)
+		return -ENOMEM;
+
+>>>>>>> aosp/android12-5.10-lts
 	for (i = 0; i < dic->cluster_size; i++) {
 		if (dic->rpages[i]) {
 			dic->tpages[i] = dic->rpages[i];
@@ -2161,11 +2225,19 @@ static int f2fs_prepare_decomp_mem(struct decompress_io_ctx *dic,
 			return -ENOMEM;
 	}
 
+<<<<<<< HEAD
 	dic->rbuf = f2fs_vmap(sbi, dic->tpages, dic->cluster_size);
 	if (!dic->rbuf)
 		return -ENOMEM;
 
 	dic->cbuf = f2fs_vmap(sbi, dic->cpages, dic->nr_cpages);
+=======
+	dic->rbuf = f2fs_vmap(dic->tpages, dic->cluster_size);
+	if (!dic->rbuf)
+		return -ENOMEM;
+
+	dic->cbuf = f2fs_vmap(dic->cpages, dic->nr_cpages);
+>>>>>>> aosp/android12-5.10-lts
 	if (!dic->cbuf)
 		return -ENOMEM;
 
@@ -2182,10 +2254,16 @@ static int f2fs_prepare_decomp_mem(struct decompress_io_ctx *dic,
 static void f2fs_release_decomp_mem(struct decompress_io_ctx *dic,
 		bool bypass_destroy_callback, bool pre_alloc)
 {
+<<<<<<< HEAD
 	const struct f2fs_compress_ops *cops =
 		f2fs_cops[F2FS_I(dic->inode)->i_compress_algorithm];
 
 	if (!allow_memalloc_for_decomp(F2FS_I_SB(dic->inode), pre_alloc))
+=======
+	const struct f2fs_compress_ops *cops = f2fs_cops[dic->compress_algorithm];
+
+	if (!allow_memalloc_for_decomp(dic->sbi, pre_alloc))
+>>>>>>> aosp/android12-5.10-lts
 		return;
 
 	if (!bypass_destroy_callback && cops->destroy_decompress_ctx)
@@ -2203,18 +2281,36 @@ static void f2fs_free_dic(struct decompress_io_ctx *dic,
 
 struct decompress_io_ctx *f2fs_alloc_dic(struct compress_ctx *cc)
 {
+	struct f2fs_sb_info *sbi = F2FS_I_SB(cc->inode);
 	struct decompress_io_ctx *dic;
 	struct page *page;
 	pgoff_t start_idx = start_idx_of_cluster(cc);
+<<<<<<< HEAD
 	struct f2fs_sb_info *sbi = F2FS_I_SB(cc->inode);
+=======
+>>>>>>> aosp/android12-5.10-lts
 	int i, ret;
 
 	dic = kmem_cache_zalloc(dic_entry_slab, GFP_NOFS);
 	if (!dic)
 		return ERR_PTR(-ENOMEM);
 
+<<<<<<< HEAD
 	dic->magic = F2FS_COMPRESSED_PAGE_MAGIC;
 	dic->inode = cc->inode;
+=======
+	dic->rpages = page_array_alloc(sbi, cc->cluster_size);
+	if (!dic->rpages) {
+		kmem_cache_free(dic_entry_slab, dic);
+		return ERR_PTR(-ENOMEM);
+	}
+
+	dic->magic = F2FS_COMPRESSED_PAGE_MAGIC;
+	dic->inode = cc->inode;
+	dic->sbi = sbi;
+	dic->compress_algorithm = F2FS_I(cc->inode)->i_compress_algorithm;
+	atomic_set(&dic->remaining_pages, cc->nr_cpages);
+>>>>>>> aosp/android12-5.10-lts
 	dic->cluster_idx = cc->cluster_idx;
 	dic->cluster_size = cc->cluster_size;
 	dic->log_cluster_size = cc->log_cluster_size;
@@ -2227,6 +2323,7 @@ struct decompress_io_ctx *f2fs_alloc_dic(struct compress_ctx *cc)
 		dic->rpages[i] = cc->rpages[i];
 	dic->nr_rpages = cc->cluster_size;
 
+<<<<<<< HEAD
 	if (f2fs_compress_layout(dic->inode) == COMPRESS_FIXED_INPUT) {
 		for (i = 0; i < dic->nr_cpages; i++) {
 			page = f2fs_compress_alloc_page();
@@ -2234,6 +2331,13 @@ struct decompress_io_ctx *f2fs_alloc_dic(struct compress_ctx *cc)
 				ret = -ENOMEM;
 				goto out_free;
 			}
+=======
+	dic->cpages = page_array_alloc(sbi, dic->nr_cpages);
+	if (!dic->cpages) {
+		ret = -ENOMEM;
+		goto out_free;
+	}
+>>>>>>> aosp/android12-5.10-lts
 
 			f2fs_set_compressed_page(page, cc->inode,
 						start_idx + i + 1, dic);
@@ -2241,6 +2345,7 @@ struct decompress_io_ctx *f2fs_alloc_dic(struct compress_ctx *cc)
 		}
 		atomic_set(&dic->remaining_pages, cc->nr_cpages);
 
+<<<<<<< HEAD
 		ret = f2fs_prepare_decomp_mem(dic, true);
 		if (ret)
 			goto out_free;
@@ -2248,6 +2353,13 @@ struct decompress_io_ctx *f2fs_alloc_dic(struct compress_ctx *cc)
 	} else {
 		int prev_blkidx = -1, blkidx;
 		int cnt = 0;
+=======
+		page = f2fs_compress_alloc_page();
+		if (!page) {
+			ret = -ENOMEM;
+			goto out_free;
+		}
+>>>>>>> aosp/android12-5.10-lts
 
 		for (i = 0; i < dic->cluster_size; i++)
 			dic->di[i] = cc->di[i];
@@ -2374,6 +2486,10 @@ struct decompress_io_ctx *f2fs_alloc_dic(struct compress_ctx *cc)
 #endif
 	}
 
+	ret = f2fs_prepare_decomp_mem(dic, true);
+	if (ret)
+		goto out_free;
+
 	return dic;
 
 out_free:
@@ -2385,7 +2501,12 @@ static void f2fs_free_dic(struct decompress_io_ctx *dic,
 		bool bypass_destroy_callback)
 {
 	int i;
+	/* use sbi in dic to avoid UFA of dic->inode*/
+	struct f2fs_sb_info *sbi = dic->sbi;
 
+	f2fs_release_decomp_mem(dic, bypass_destroy_callback, true);
+
+<<<<<<< HEAD
 	if (f2fs_compress_layout(dic->inode) == COMPRESS_FIXED_INPUT)
 		f2fs_release_decomp_mem(dic, bypass_destroy_callback, true);
 
@@ -2395,6 +2516,17 @@ static void f2fs_free_dic(struct decompress_io_ctx *dic,
 		if (!dic->tpages[i])
 			continue;
 		f2fs_compress_free_page(dic->tpages[i]);
+=======
+	if (dic->tpages) {
+		for (i = 0; i < dic->cluster_size; i++) {
+			if (dic->rpages[i])
+				continue;
+			if (!dic->tpages[i])
+				continue;
+			f2fs_compress_free_page(dic->tpages[i]);
+		}
+		page_array_free(sbi, dic->tpages, dic->cluster_size);
+>>>>>>> aosp/android12-5.10-lts
 	}
 
 	for (i = 0; i < dic->nr_cpages; i++) {
@@ -2411,11 +2543,18 @@ static void f2fs_free_dic(struct decompress_io_ctx *dic,
 		} else {
 			f2fs_compress_free_page(cpage);
 		}
+<<<<<<< HEAD
 #else
 		f2fs_compress_free_page(cpage);
 #endif
 	}
 
+=======
+		page_array_free(sbi, dic->cpages, dic->nr_cpages);
+	}
+
+	page_array_free(sbi, dic->rpages, dic->nr_rpages);
+>>>>>>> aosp/android12-5.10-lts
 	kmem_cache_free(dic_entry_slab, dic);
 }
 
@@ -2434,8 +2573,12 @@ static void f2fs_put_dic(struct decompress_io_ctx *dic, bool in_task)
 			f2fs_free_dic(dic, false);
 		} else {
 			INIT_WORK(&dic->free_work, f2fs_late_free_dic);
+<<<<<<< HEAD
 			queue_work(F2FS_I_SB(dic->inode)->post_read_wq,
 					&dic->free_work);
+=======
+			queue_work(dic->sbi->post_read_wq, &dic->free_work);
+>>>>>>> aosp/android12-5.10-lts
 		}
 	}
 }

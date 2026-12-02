@@ -193,6 +193,12 @@ static void btf_dump_free_names(struct hashmap *map)
 	size_t bkt;
 	struct hashmap_entry *cur;
 
+<<<<<<< HEAD
+=======
+	if (!map)
+		return;
+
+>>>>>>> aosp/android12-5.10-lts
 	hashmap__for_each_entry(map, cur, bkt)
 		free((void *)cur->key);
 

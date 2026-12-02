@@ -358,6 +358,11 @@ static int tracepoint_add_func(struct tracepoint *tp,
 			lockdep_is_held(&tracepoints_mutex));
 	old = func_add(&tp_funcs, func, prio);
 	if (IS_ERR(old)) {
+<<<<<<< HEAD
+=======
+		if (tp->unregfunc && !static_key_enabled(&tp->key))
+			tp->unregfunc();
+>>>>>>> aosp/android12-5.10-lts
 		WARN_ON_ONCE(warn && PTR_ERR(old) != -ENOMEM);
 		return PTR_ERR(old);
 	}

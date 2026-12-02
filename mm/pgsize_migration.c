@@ -121,12 +121,68 @@ void vma_set_pad_pages(struct vm_area_struct *vma,
 	vma->vm_flags |= (nr_pages << VM_PAD_SHIFT);
 }
 
+<<<<<<< HEAD
 unsigned long vma_pad_pages(struct vm_area_struct *vma)
 {
 	if (!is_pgsize_migration_enabled())
 		return 0;
 
 	return (vma->vm_flags & VM_PAD_MASK) >> VM_PAD_SHIFT;
+=======
+/**
+ * __vma_pad_pages - Get the number of padding pages for a VMA.
+ * @vma: The VMA to check.
+ * @new: The new VMA if this is called during a split.
+ *
+ * This is an internal helper only meant to be used by split_pad_vma() to
+ * handle the case where the VMA bounds have already been updated. Other
+ * callers should use vma_pad_pages().
+ *
+ * During a VMA split, the original VMA's bounds (vm_start/vm_end) are updated
+ * before its padding flags are adjusted. This means that at the time of the
+ * split, vma_pages(vma) might be smaller than the number of padding pages
+ * stored in its flags.
+ *
+ * If @new is provided, it is assumed to be the other half of the split VMA,
+ * and its page count is added to @vma's to reconstruct the original total
+ * page count for the padding check.
+ *
+ * Returns: The number of padding pages, or 0 if padding is disabled or
+ * the VMA is inconsistent.
+ */
+static unsigned long __vma_pad_pages(struct vm_area_struct *vma,
+				     struct vm_area_struct *new)
+{
+	unsigned long nr_pages;
+	unsigned long nr_pad;
+
+	if (!is_pgsize_migration_enabled())
+		return 0;
+
+	nr_pad = (vma->vm_flags & VM_PAD_MASK) >> VM_PAD_SHIFT;
+	if (!nr_pad)
+		return 0;
+
+	nr_pages = vma_pages(vma);
+	if (new)
+		nr_pages += vma_pages(new);
+
+	/*
+	 * The number of padding pages should not exceed the total number of pages in
+	 * the VMA, but can be equal.
+	 *
+	 * See comment in split_pad_vma() for more details.
+	 */
+	if (WARN_ON(nr_pad > nr_pages))
+		return 0;
+
+	return nr_pad;
+}
+
+unsigned long vma_pad_pages(struct vm_area_struct *vma)
+{
+	return __vma_pad_pages(vma, NULL);
+>>>>>>> aosp/android12-5.10-lts
 }
 
 static __always_inline bool str_has_suffix(const char *str, const char *suffix)
@@ -183,15 +239,32 @@ static inline bool linker_ctx(void)
 		memset(buf, 0, bufsize);
 		path = d_path(&file->f_path, buf, bufsize);
 
+<<<<<<< HEAD
+=======
+		if (IS_ERR(path)) {
+			pgmigration_err("Unable to parse filepath");
+			return false;
+		}
+
+>>>>>>> aosp/android12-5.10-lts
 		/*
 		 * Depending on interpreter requested, valid paths could be any of:
 		 *   1. /system/bin/bootstrap/linker64
 		 *   2. /system/bin/linker64
 		 *   3. /apex/com.android.runtime/bin/linker64
 		 *
+<<<<<<< HEAD
 		 * Check the base name (linker64).
 		 */
 		if (!strcmp(kbasename(path), "linker64"))
+=======
+		 * Check against absolute paths to ensure the dynamic loader
+		 * context is correctly identified.
+		 */
+		if (!strcmp(path, "/system/bin/bootstrap/linker64") ||
+		    !strcmp(path, "/system/bin/linker64") ||
+		    !strcmp(path, "/apex/com.android.runtime/bin/linker64"))
+>>>>>>> aosp/android12-5.10-lts
 			return true;
 	}
 
@@ -227,6 +300,17 @@ void madvise_vma_pad_pages(struct vm_area_struct *vma,
 	if (start <= vma->vm_start || end != vma->vm_end)
 		return;
 
+<<<<<<< HEAD
+=======
+	/*
+	 * The only valid usecase is for madvising MAP_PRIVATE ELF mappings.
+	 */
+	if (vma->vm_flags & VM_SHARED) {
+		pgmigration_err("Invalid attempt to madvise padding on MAP_SHARED vma");
+		return;
+	}
+
+>>>>>>> aosp/android12-5.10-lts
 	nr_pad_pages = (end - start) >> PAGE_SHIFT;
 
 	if (!nr_pad_pages || nr_pad_pages > VM_TOTAL_PAD_PAGES)
@@ -257,6 +341,7 @@ static const struct vm_operations_struct pad_vma_ops = {
 };
 
 /*
+<<<<<<< HEAD
  * Returns a new VMA representing the padding in @vma, if no padding
  * in @vma returns NULL.
  */
@@ -270,6 +355,13 @@ struct vm_area_struct *get_pad_vma(struct vm_area_struct *vma)
 	pad = kzalloc(sizeof(struct vm_area_struct), GFP_KERNEL);
 
 	*pad = *vma;
+=======
+ * Initialize @pad VMA fields with information from the original @vma.
+ */
+static void init_pad_vma(struct vm_area_struct *vma, struct vm_area_struct *pad)
+{
+	memcpy(pad, vma, sizeof(struct vm_area_struct));
+>>>>>>> aosp/android12-5.10-lts
 
 	/* Remove file */
 	pad->vm_file = NULL;
@@ -285,6 +377,7 @@ struct vm_area_struct *get_pad_vma(struct vm_area_struct *vma)
 
 	/* Remove padding bits */
 	pad->vm_flags &= ~VM_PAD_MASK;
+<<<<<<< HEAD
 
 	return pad;
 }
@@ -339,6 +432,36 @@ void show_map_pad_vma(struct vm_area_struct *vma, struct vm_area_struct *pad,
 
 	kfree(pad);
 	kfree(vma);
+=======
+}
+
+/*
+ * Calls the show_pad_vma_fn on the @pad VMA.
+ */
+void show_map_pad_vma(struct vm_area_struct *vma, struct seq_file *m,
+		      void *func, bool smaps)
+{
+	struct vm_area_struct pad;
+
+	if (!is_pgsize_migration_enabled() || !(vma->vm_flags & VM_PAD_MASK))
+		return;
+
+	init_pad_vma(vma, &pad);
+
+	/* The pad VMA should be anonymous. */
+	BUG_ON(pad.vm_file);
+
+	/* The pad VMA should be PROT_NONE. */
+	BUG_ON(pad.vm_flags & (VM_READ|VM_WRITE|VM_EXEC));
+
+	/* The pad VMA itself cannot have padding; infinite recursion */
+	BUG_ON(pad.vm_flags & VM_PAD_MASK);
+
+	if (smaps)
+		((show_pad_smaps_fn)func)(m, &pad);
+	else
+		((show_pad_maps_fn)func)(m, &pad);
+>>>>>>> aosp/android12-5.10-lts
 }
 
 /*
@@ -378,7 +501,11 @@ void show_map_pad_vma(struct vm_area_struct *vma, struct vm_area_struct *pad,
 void split_pad_vma(struct vm_area_struct *vma, struct vm_area_struct *new,
 		   unsigned long addr, int new_below)
 {
+<<<<<<< HEAD
 	unsigned long nr_pad_pages = vma_pad_pages(vma);
+=======
+	unsigned long nr_pad_pages = __vma_pad_pages(vma, new);
+>>>>>>> aosp/android12-5.10-lts
 	unsigned long nr_vma2_pages;
 	struct vm_area_struct *first;
 	struct vm_area_struct *second;

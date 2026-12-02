@@ -793,13 +793,17 @@ static int pxa_ssp_probe(struct snd_soc_dai *dai)
 			goto err_priv;
 		}
 
-		priv->extclk = devm_clk_get(dev, "extclk");
+		priv->extclk = devm_clk_get_optional(dev, "extclk");
 		if (IS_ERR(priv->extclk)) {
 			ret = PTR_ERR(priv->extclk);
+<<<<<<< HEAD
 			if (ret == -EPROBE_DEFER)
 				goto err_priv;
 
 			priv->extclk = NULL;
+=======
+			goto err_priv;
+>>>>>>> aosp/android12-5.10-lts
 		}
 	} else {
 		priv->ssp = pxa_ssp_request(dai->id + 1, "SoC audio");

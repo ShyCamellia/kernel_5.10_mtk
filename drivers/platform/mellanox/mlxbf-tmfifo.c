@@ -253,7 +253,12 @@ static int mlxbf_tmfifo_alloc_vrings(struct mlxbf_tmfifo *fifo,
 		vring->align = SMP_CACHE_BYTES;
 		vring->index = i;
 		vring->vdev_id = tm_vdev->vdev.id.device;
+<<<<<<< HEAD
 		vring->drop_desc.len = VRING_DROP_DESC_MAX_LEN;
+=======
+		vring->drop_desc.len = cpu_to_virtio32(&tm_vdev->vdev,
+						       VRING_DROP_DESC_MAX_LEN);
+>>>>>>> aosp/android12-5.10-lts
 		dev = &tm_vdev->vdev.dev;
 
 		size = vring_size(vring->num, vring->align);

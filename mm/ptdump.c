@@ -144,13 +144,30 @@ void ptdump_walk_pgd(struct ptdump_state *st, struct mm_struct *mm, pgd_t *pgd)
 {
 	const struct ptdump_range *range = st->range;
 
+<<<<<<< HEAD
 	mmap_write_lock(mm);
+=======
+	get_online_mems();
+	mmap_write_lock(mm);
+	/* To stabilise kernel page tables we must hold the init_mm lock too. */
+	if (mm != &init_mm)
+		mmap_write_lock_nested(&init_mm, SINGLE_DEPTH_NESTING);
+
+>>>>>>> aosp/android12-5.10-lts
 	while (range->start != range->end) {
 		walk_page_range_novma(mm, range->start, range->end,
 				      &ptdump_ops, pgd, st);
 		range++;
 	}
+<<<<<<< HEAD
 	mmap_write_unlock(mm);
+=======
+
+	if (mm != &init_mm)
+		mmap_write_unlock(&init_mm);
+	mmap_write_unlock(mm);
+	put_online_mems();
+>>>>>>> aosp/android12-5.10-lts
 
 	/* Flush out the last page */
 	st->note_page(st, 0, -1, 0);

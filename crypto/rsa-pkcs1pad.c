@@ -535,7 +535,11 @@ static int pkcs1pad_verify(struct akcipher_request *req)
 	int err;
 
 	if (WARN_ON(req->dst) ||
+<<<<<<< HEAD
 	    WARN_ON(!req->dst_len) ||
+=======
+	    !req->dst_len ||
+>>>>>>> aosp/android12-5.10-lts
 	    !ctx->key_size || req->src_len != ctx->key_size)
 		return -EINVAL;
 

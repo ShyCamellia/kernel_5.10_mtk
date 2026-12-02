@@ -2041,6 +2041,10 @@ void typec_port_register_altmodes(struct typec_port *port,
 		altmodes[index] = alt;
 		index++;
 	}
+<<<<<<< HEAD
+=======
+	fwnode_handle_put(altmodes_node);
+>>>>>>> aosp/android12-5.10-lts
 }
 EXPORT_SYMBOL_GPL(typec_port_register_altmodes);
 

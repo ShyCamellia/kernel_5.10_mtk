@@ -171,14 +171,27 @@ static LIST_HEAD(snd_fasync_list);
 static void snd_fasync_work_fn(struct work_struct *work)
 {
 	struct snd_fasync *fasync;
+<<<<<<< HEAD
+=======
+	int signal, poll;
+>>>>>>> aosp/android12-5.10-lts
 
 	spin_lock_irq(&snd_fasync_lock);
 	while (!list_empty(&snd_fasync_list)) {
 		fasync = list_first_entry(&snd_fasync_list, struct snd_fasync, list);
 		list_del_init(&fasync->list);
+<<<<<<< HEAD
 		spin_unlock_irq(&snd_fasync_lock);
 		if (fasync->on)
 			kill_fasync(&fasync->fasync, fasync->signal, fasync->poll);
+=======
+		if (!fasync->on)
+			continue;
+		signal = fasync->signal;
+		poll = fasync->poll;
+		spin_unlock_irq(&snd_fasync_lock);
+		kill_fasync(&fasync->fasync, signal, poll);
+>>>>>>> aosp/android12-5.10-lts
 		spin_lock_irq(&snd_fasync_lock);
 	}
 	spin_unlock_irq(&snd_fasync_lock);
@@ -234,7 +247,15 @@ void snd_fasync_free(struct snd_fasync *fasync)
 {
 	if (!fasync)
 		return;
+<<<<<<< HEAD
 	fasync->on = 0;
+=======
+
+	spin_lock_irq(&snd_fasync_lock);
+	list_del_init(&fasync->list);
+	spin_unlock_irq(&snd_fasync_lock);
+
+>>>>>>> aosp/android12-5.10-lts
 	flush_work(&snd_fasync_work);
 	kfree(fasync);
 }

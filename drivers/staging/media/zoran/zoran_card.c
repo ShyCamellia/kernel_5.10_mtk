@@ -831,7 +831,11 @@ static int zoran_init_video_device(struct zoran *zr, struct video_device *video_
 static void zoran_exit_video_devices(struct zoran *zr)
 {
 	video_unregister_device(zr->video_dev);
+<<<<<<< HEAD
 	kfree(zr->video_dev);
+=======
+	zr->video_dev = NULL;
+>>>>>>> aosp/android12-5.10-lts
 }
 
 static int zoran_init_video_devices(struct zoran *zr)

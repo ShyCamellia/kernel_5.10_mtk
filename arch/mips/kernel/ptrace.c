@@ -1312,8 +1312,15 @@ long arch_ptrace(struct task_struct *child, long request,
  */
 asmlinkage long syscall_trace_enter(struct pt_regs *regs)
 {
+	long syscall;
+
 	user_exit();
 
+<<<<<<< HEAD
+=======
+	syscall = current_thread_info()->syscall;
+
+>>>>>>> aosp/android12-5.10-lts
 	if (test_thread_flag(TIF_SYSCALL_TRACE)) {
 		if (tracehook_report_syscall_entry(regs))
 			return -1;

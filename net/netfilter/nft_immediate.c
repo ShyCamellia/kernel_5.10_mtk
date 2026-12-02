@@ -221,7 +221,11 @@ static void nft_immediate_destroy(const struct nft_ctx *ctx,
 			list_del(&rule->list);
 			nf_tables_rule_destroy(&chain_ctx, rule);
 		}
+<<<<<<< HEAD
 		nf_tables_chain_destroy(&chain_ctx);
+=======
+		nf_tables_chain_destroy(chain);
+>>>>>>> aosp/android12-5.10-lts
 		break;
 	default:
 		break;

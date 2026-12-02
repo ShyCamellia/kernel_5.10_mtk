@@ -17,6 +17,7 @@
 #define CREATE_TRACE_POINTS
 #include <trace/events/damon.h>
 
+<<<<<<< HEAD
 static DEFINE_MUTEX(damon_lock);
 static int nr_running_ctxs;
 static bool running_exclusive_ctxs;
@@ -95,6 +96,15 @@ int damon_select_ops(struct damon_ctx *ctx, enum damon_ops_id id)
 	mutex_unlock(&damon_ops_lock);
 	return err;
 }
+=======
+#ifdef CONFIG_DAMON_KUNIT_TEST
+#undef DAMON_MIN_REGION
+#define DAMON_MIN_REGION 1
+#endif
+
+static DEFINE_MUTEX(damon_lock);
+static int nr_running_ctxs;
+>>>>>>> aosp/android12-5.10-lts
 
 /*
  * Construct a damon_region struct
@@ -215,7 +225,11 @@ void damon_destroy_scheme(struct damos *s)
  *
  * Returns the pointer to the new struct if success, or NULL otherwise
  */
+<<<<<<< HEAD
 struct damon_target *damon_new_target(void)
+=======
+struct damon_target *damon_new_target(unsigned long id)
+>>>>>>> aosp/android12-5.10-lts
 {
 	struct damon_target *t;
 
@@ -223,7 +237,11 @@ struct damon_target *damon_new_target(void)
 	if (!t)
 		return NULL;
 
+<<<<<<< HEAD
 	t->pid = NULL;
+=======
+	t->id = id;
+>>>>>>> aosp/android12-5.10-lts
 	t->nr_regions = 0;
 	INIT_LIST_HEAD(&t->regions_list);
 	INIT_LIST_HEAD(&t->list);
@@ -276,10 +294,17 @@ struct damon_ctx *damon_new_ctx(void)
 
 	ctx->sample_interval = 5 * 1000;
 	ctx->aggr_interval = 100 * 1000;
+<<<<<<< HEAD
 	ctx->ops_update_interval = 60 * 1000 * 1000;
 
 	ktime_get_coarse_ts64(&ctx->last_aggregation);
 	ctx->last_ops_update = ctx->last_aggregation;
+=======
+	ctx->primitive_update_interval = 60 * 1000 * 1000;
+
+	ktime_get_coarse_ts64(&ctx->last_aggregation);
+	ctx->last_primitive_update = ctx->last_aggregation;
+>>>>>>> aosp/android12-5.10-lts
 
 	mutex_init(&ctx->kdamond_lock);
 
@@ -296,8 +321,13 @@ static void damon_destroy_targets(struct damon_ctx *ctx)
 {
 	struct damon_target *t, *next_t;
 
+<<<<<<< HEAD
 	if (ctx->ops.cleanup) {
 		ctx->ops.cleanup(ctx);
+=======
+	if (ctx->primitive.cleanup) {
+		ctx->primitive.cleanup(ctx);
+>>>>>>> aosp/android12-5.10-lts
 		return;
 	}
 
@@ -318,11 +348,50 @@ void damon_destroy_ctx(struct damon_ctx *ctx)
 }
 
 /**
+<<<<<<< HEAD
+=======
+ * damon_set_targets() - Set monitoring targets.
+ * @ctx:	monitoring context
+ * @ids:	array of target ids
+ * @nr_ids:	number of entries in @ids
+ *
+ * This function should not be called while the kdamond is running.
+ *
+ * Return: 0 on success, negative error code otherwise.
+ */
+int damon_set_targets(struct damon_ctx *ctx,
+		      unsigned long *ids, ssize_t nr_ids)
+{
+	ssize_t i;
+	struct damon_target *t, *next;
+
+	damon_destroy_targets(ctx);
+
+	for (i = 0; i < nr_ids; i++) {
+		t = damon_new_target(ids[i]);
+		if (!t) {
+			/* The caller should do cleanup of the ids itself */
+			damon_for_each_target_safe(t, next, ctx)
+				damon_destroy_target(t);
+			return -ENOMEM;
+		}
+		damon_add_target(ctx, t);
+	}
+
+	return 0;
+}
+
+/**
+>>>>>>> aosp/android12-5.10-lts
  * damon_set_attrs() - Set attributes for the monitoring.
  * @ctx:		monitoring context
  * @sample_int:		time interval between samplings
  * @aggr_int:		time interval between aggregations
+<<<<<<< HEAD
  * @ops_upd_int:	time interval between monitoring operations updates
+=======
+ * @primitive_upd_int:	time interval between monitoring primitive updates
+>>>>>>> aosp/android12-5.10-lts
  * @min_nr_reg:		minimal number of regions
  * @max_nr_reg:		maximum number of regions
  *
@@ -332,18 +401,29 @@ void damon_destroy_ctx(struct damon_ctx *ctx)
  * Return: 0 on success, negative error code otherwise.
  */
 int damon_set_attrs(struct damon_ctx *ctx, unsigned long sample_int,
+<<<<<<< HEAD
 		    unsigned long aggr_int, unsigned long ops_upd_int,
+=======
+		    unsigned long aggr_int, unsigned long primitive_upd_int,
+>>>>>>> aosp/android12-5.10-lts
 		    unsigned long min_nr_reg, unsigned long max_nr_reg)
 {
 	if (min_nr_reg < 3)
 		return -EINVAL;
+<<<<<<< HEAD
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 	if (min_nr_reg > max_nr_reg)
 		return -EINVAL;
 
 	ctx->sample_interval = sample_int;
 	ctx->aggr_interval = aggr_int;
+<<<<<<< HEAD
 	ctx->ops_update_interval = ops_upd_int;
+=======
+	ctx->primitive_update_interval = primitive_upd_int;
+>>>>>>> aosp/android12-5.10-lts
 	ctx->min_nr_regions = min_nr_reg;
 	ctx->max_nr_regions = max_nr_reg;
 
@@ -404,6 +484,10 @@ static unsigned long damon_region_sz_limit(struct damon_ctx *ctx)
 		sz /= ctx->min_nr_regions;
 	if (sz < DAMON_MIN_REGION)
 		sz = DAMON_MIN_REGION;
+<<<<<<< HEAD
+=======
+
+>>>>>>> aosp/android12-5.10-lts
 	return sz;
 }
 
@@ -440,6 +524,7 @@ static int __damon_start(struct damon_ctx *ctx)
  * damon_start() - Starts the monitorings for a given group of contexts.
  * @ctxs:	an array of the pointers for contexts to start monitoring
  * @nr_ctxs:	size of @ctxs
+<<<<<<< HEAD
  * @exclusive:	exclusiveness of this contexts group
  * This function starts a group of monitoring threads for a group of monitoring
  * contexts.  One thread per each context is created and run in parallel.  The
@@ -451,13 +536,29 @@ static int __damon_start(struct damon_ctx *ctx)
  * Return: 0 on success, negative error code otherwise.
  */
 int damon_start(struct damon_ctx **ctxs, int nr_ctxs, bool exclusive)
+=======
+ *
+ * This function starts a group of monitoring threads for a group of monitoring
+ * contexts.  One thread per each context is created and run in parallel.  The
+ * caller should handle synchronization between the threads by itself.  If a
+ * group of threads that created by other 'damon_start()' call is currently
+ * running, this function does nothing but returns -EBUSY.
+ *
+ * Return: 0 on success, negative error code otherwise.
+ */
+int damon_start(struct damon_ctx **ctxs, int nr_ctxs)
+>>>>>>> aosp/android12-5.10-lts
 {
 	int i;
 	int err = 0;
 
 	mutex_lock(&damon_lock);
+<<<<<<< HEAD
 	if ((exclusive && nr_running_ctxs) ||
 			(!exclusive && running_exclusive_ctxs)) {
+=======
+	if (nr_running_ctxs) {
+>>>>>>> aosp/android12-5.10-lts
 		mutex_unlock(&damon_lock);
 		return -EBUSY;
 	}
@@ -468,15 +569,22 @@ int damon_start(struct damon_ctx **ctxs, int nr_ctxs, bool exclusive)
 			break;
 		nr_running_ctxs++;
 	}
+<<<<<<< HEAD
 	if (exclusive && nr_running_ctxs)
 			running_exclusive_ctxs = true;
+=======
+>>>>>>> aosp/android12-5.10-lts
 	mutex_unlock(&damon_lock);
 
 	return err;
 }
 
 /*
+<<<<<<< HEAD
  * __damon_stop() - Stops monitoring of a given context.
+=======
+ * __damon_stop() - Stops monitoring of given context.
+>>>>>>> aosp/android12-5.10-lts
  * @ctx:	monitoring context
  *
  * Return: 0 on success, negative error code otherwise.
@@ -514,7 +622,11 @@ int damon_stop(struct damon_ctx **ctxs, int nr_ctxs)
 		/* nr_running_ctxs is decremented in kdamond_fn */
 		err = __damon_stop(ctxs[i]);
 		if (err)
+<<<<<<< HEAD
 			break;
+=======
+			return err;
+>>>>>>> aosp/android12-5.10-lts
 	}
 
 	return err;
@@ -592,10 +704,17 @@ static bool damos_valid_target(struct damon_ctx *c, struct damon_target *t,
 {
 	bool ret = __damos_valid_target(r, s);
 
+<<<<<<< HEAD
 	if (!ret || !s->quota.esz || !c->ops.get_scheme_score)
 		return ret;
 
 	return c->ops.get_scheme_score(c, t, r, s) >= s->quota.min_score;
+=======
+	if (!ret || !s->quota.esz || !c->primitive.get_scheme_score)
+		return ret;
+
+	return c->primitive.get_scheme_score(c, t, r, s) >= s->quota.min_score;
+>>>>>>> aosp/android12-5.10-lts
 }
 
 static void damon_do_apply_schemes(struct damon_ctx *c,
@@ -652,7 +771,11 @@ static void damon_do_apply_schemes(struct damon_ctx *c,
 			continue;
 
 		/* Apply the scheme */
+<<<<<<< HEAD
 		if (c->ops.apply_scheme) {
+=======
+		if (c->primitive.apply_scheme) {
+>>>>>>> aosp/android12-5.10-lts
 			if (quota->esz &&
 					quota->charged_sz + sz > quota->esz) {
 				sz = ALIGN_DOWN(quota->esz - quota->charged_sz,
@@ -662,7 +785,11 @@ static void damon_do_apply_schemes(struct damon_ctx *c,
 				damon_split_region_at(c, t, r, sz);
 			}
 			ktime_get_coarse_ts64(&begin);
+<<<<<<< HEAD
 			sz_applied = c->ops.apply_scheme(c, t, r, s);
+=======
+			sz_applied = c->primitive.apply_scheme(c, t, r, s);
+>>>>>>> aosp/android12-5.10-lts
 			ktime_get_coarse_ts64(&end);
 			quota->total_charged_ns += timespec64_to_ns(&end) -
 				timespec64_to_ns(&begin);
@@ -696,8 +823,13 @@ static void damos_set_effective_quota(struct damos_quota *quota)
 	}
 
 	if (quota->total_charged_ns)
+<<<<<<< HEAD
 		throughput = quota->total_charged_sz * 1000000 /
 			quota->total_charged_ns;
+=======
+		throughput = mult_frac(quota->total_charged_sz, 1000000,
+						quota->total_charged_ns);
+>>>>>>> aosp/android12-5.10-lts
 	else
 		throughput = PAGE_SIZE * 1024;
 	esz = throughput * quota->ms;
@@ -725,6 +857,15 @@ static void kdamond_apply_schemes(struct damon_ctx *c)
 			continue;
 
 		/* New charge window starts */
+<<<<<<< HEAD
+=======
+		/* First charge window */
+		if (!quota->total_charged_sz && !quota->charged_from) {
+			quota->charged_from = jiffies;
+			damos_set_effective_quota(quota);
+		}
+
+>>>>>>> aosp/android12-5.10-lts
 		if (time_after_eq(jiffies, quota->charged_from +
 					msecs_to_jiffies(
 						quota->reset_interval))) {
@@ -736,7 +877,11 @@ static void kdamond_apply_schemes(struct damon_ctx *c)
 			damos_set_effective_quota(quota);
 		}
 
+<<<<<<< HEAD
 		if (!c->ops.get_scheme_score)
+=======
+		if (!c->primitive.get_scheme_score)
+>>>>>>> aosp/android12-5.10-lts
 			continue;
 
 		/* Fill up the score histogram */
@@ -745,7 +890,11 @@ static void kdamond_apply_schemes(struct damon_ctx *c)
 			damon_for_each_region(r, t) {
 				if (!__damos_valid_target(r, s))
 					continue;
+<<<<<<< HEAD
 				score = c->ops.get_scheme_score(
+=======
+				score = c->primitive.get_scheme_score(
+>>>>>>> aosp/android12-5.10-lts
 						c, t, r, s);
 				quota->histogram[score] +=
 					r->ar.end - r->ar.start;
@@ -921,7 +1070,21 @@ static void kdamond_split_regions(struct damon_ctx *ctx)
 		damon_split_regions_of(ctx, t, nr_subregions);
 
 	last_nr_regions = nr_regions;
+<<<<<<< HEAD
 	nr_damon_region = nr_regions;
+=======
+}
+
+/*
+ * Check whether it is time to check and apply the target monitoring regions
+ *
+ * Returns true if it is.
+ */
+static bool kdamond_need_update_primitive(struct damon_ctx *ctx)
+{
+	return damon_check_reset_time_interval(&ctx->last_primitive_update,
+			ctx->primitive_update_interval);
+>>>>>>> aosp/android12-5.10-lts
 }
 
 /*
@@ -939,17 +1102,26 @@ static bool kdamond_need_stop(struct damon_ctx *ctx)
 	if (kthread_should_stop())
 		return true;
 
+<<<<<<< HEAD
 	if (!ctx->ops.target_valid)
 		return false;
 
 	damon_for_each_target(t, ctx) {
 		if (ctx->ops.target_valid(t))
+=======
+	if (!ctx->primitive.target_valid)
+		return false;
+
+	damon_for_each_target(t, ctx) {
+		if (ctx->primitive.target_valid(t))
+>>>>>>> aosp/android12-5.10-lts
 			return false;
 	}
 
 	return true;
 }
 
+<<<<<<< HEAD
 static void kdamond_usleep(unsigned long usecs)
 {
 	/* See Documentation/timers/timers-howto.rst for the thresholds */
@@ -957,6 +1129,20 @@ static void kdamond_usleep(unsigned long usecs)
 		schedule_timeout_idle(usecs_to_jiffies(usecs));
 	else
 		usleep_idle_range(usecs, usecs + 1);
+=======
+static unsigned long damos_wmark_metric_value(enum damos_wmark_metric metric)
+{
+	struct sysinfo i;
+
+	switch (metric) {
+	case DAMOS_WMARK_FREE_MEM_RATE:
+		si_meminfo(&i);
+		return i.freeram * 1000 / i.totalram;
+	default:
+		break;
+	}
+	return -EINVAL;
+>>>>>>> aosp/android12-5.10-lts
 }
 
 /*
@@ -966,6 +1152,7 @@ static void kdamond_usleep(unsigned long usecs)
 static unsigned long damos_wmark_wait_us(struct damos *scheme)
 {
 	unsigned long metric;
+<<<<<<< HEAD
 	unsigned long diff;
 	struct sysinfo i;
 
@@ -1072,6 +1259,44 @@ static unsigned long damos_wmark_wait_us(struct damos *scheme)
 	return 0;
 }
 
+=======
+
+	if (scheme->wmarks.metric == DAMOS_WMARK_NONE)
+		return 0;
+
+	metric = damos_wmark_metric_value(scheme->wmarks.metric);
+	/* higher than high watermark or lower than low watermark */
+	if (metric > scheme->wmarks.high || scheme->wmarks.low > metric) {
+		if (scheme->wmarks.activated)
+			pr_debug("deactivate a scheme (%d) for %s wmark\n",
+					scheme->action,
+					metric > scheme->wmarks.high ?
+					"high" : "low");
+		scheme->wmarks.activated = false;
+		return scheme->wmarks.interval;
+	}
+
+	/* inactive and higher than middle watermark */
+	if ((scheme->wmarks.high >= metric && metric >= scheme->wmarks.mid) &&
+			!scheme->wmarks.activated)
+		return scheme->wmarks.interval;
+
+	if (!scheme->wmarks.activated)
+		pr_debug("activate a scheme (%d)\n", scheme->action);
+	scheme->wmarks.activated = true;
+	return 0;
+}
+
+static void kdamond_usleep(unsigned long usecs)
+{
+	/* See Documentation/timers/timers-howto.rst for the thresholds */
+	if (usecs > 20 * USEC_PER_MSEC)
+		schedule_timeout_idle(usecs_to_jiffies(usecs));
+	else
+		usleep_idle_range(usecs, usecs + 1);
+}
+
+>>>>>>> aosp/android12-5.10-lts
 /* Returns negative error code if it's not activated but should return */
 static int kdamond_wait_activation(struct damon_ctx *ctx)
 {
@@ -1107,32 +1332,50 @@ static int kdamond_fn(void *data)
 
 	pr_debug("kdamond (%d) starts\n", current->pid);
 
+<<<<<<< HEAD
 	if (ctx->ops.init)
 		ctx->ops.init(ctx);
+=======
+	if (ctx->primitive.init)
+		ctx->primitive.init(ctx);
+>>>>>>> aosp/android12-5.10-lts
 	if (ctx->callback.before_start && ctx->callback.before_start(ctx))
 		done = true;
 
 	sz_limit = damon_region_sz_limit(ctx);
 
+<<<<<<< HEAD
 	last_metric = 0;
 	active_interval = ctx->sample_interval / 1000;
 	active_cnt = 0;
 	nr_reclaim_page = 0;
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 	while (!kdamond_need_stop(ctx) && !done) {
 		if (kdamond_wait_activation(ctx))
 			continue;
 
+<<<<<<< HEAD
 		if (ctx->ops.prepare_access_checks)
 			ctx->ops.prepare_access_checks(ctx);
+=======
+		if (ctx->primitive.prepare_access_checks)
+			ctx->primitive.prepare_access_checks(ctx);
+>>>>>>> aosp/android12-5.10-lts
 		if (ctx->callback.after_sampling &&
 				ctx->callback.after_sampling(ctx))
 			done = true;
 
 		kdamond_usleep(ctx->sample_interval);
 
+<<<<<<< HEAD
 		if (ctx->ops.check_accesses)
 			max_nr_accesses = ctx->ops.check_accesses(ctx);
+=======
+		if (ctx->primitive.check_accesses)
+			max_nr_accesses = ctx->primitive.check_accesses(ctx);
+>>>>>>> aosp/android12-5.10-lts
 
 		if (kdamond_aggregate_interval_passed(ctx)) {
 			kdamond_merge_regions(ctx,
@@ -1144,9 +1387,19 @@ static int kdamond_fn(void *data)
 			kdamond_apply_schemes(ctx);
 			kdamond_reset_aggregated(ctx);
 			kdamond_split_regions(ctx);
+<<<<<<< HEAD
 			if (ctx->ops.reset_aggregated)
 					ctx->ops.reset_aggregated(ctx);
 
+=======
+			if (ctx->primitive.reset_aggregated)
+				ctx->primitive.reset_aggregated(ctx);
+		}
+
+		if (kdamond_need_update_primitive(ctx)) {
+			if (ctx->primitive.update)
+				ctx->primitive.update(ctx);
+>>>>>>> aosp/android12-5.10-lts
 			sz_limit = damon_region_sz_limit(ctx);
 		}
 	}
@@ -1157,8 +1410,13 @@ static int kdamond_fn(void *data)
 
 	if (ctx->callback.before_terminate)
 		ctx->callback.before_terminate(ctx);
+<<<<<<< HEAD
 	if (ctx->ops.cleanup)
 		ctx->ops.cleanup(ctx);
+=======
+	if (ctx->primitive.cleanup)
+		ctx->primitive.cleanup(ctx);
+>>>>>>> aosp/android12-5.10-lts
 
 	pr_debug("kdamond (%d) finishes\n", current->pid);
 	mutex_lock(&ctx->kdamond_lock);
@@ -1167,9 +1425,17 @@ static int kdamond_fn(void *data)
 
 	mutex_lock(&damon_lock);
 	nr_running_ctxs--;
+<<<<<<< HEAD
 	if (!nr_running_ctxs && running_exclusive_ctxs)
 			running_exclusive_ctxs = false;
+=======
+>>>>>>> aosp/android12-5.10-lts
 	mutex_unlock(&damon_lock);
 
 	return 0;
 }
+<<<<<<< HEAD
+=======
+
+#include "core-test.h"
+>>>>>>> aosp/android12-5.10-lts

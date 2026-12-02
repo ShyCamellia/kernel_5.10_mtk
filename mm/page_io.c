@@ -26,7 +26,10 @@
 #include <linux/uio.h>
 #include <linux/sched/task.h>
 #include <trace/hooks/mm.h>
+<<<<<<< HEAD
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 
 static struct bio *get_swap_bio(gfp_t gfp_flags,
 				struct page *page, bio_end_io_t end_io)
@@ -272,7 +275,7 @@ int __swap_writepage(struct page *page, struct writeback_control *wbc,
 		};
 		struct iov_iter from;
 
-		iov_iter_bvec(&from, WRITE, &bv, 1, PAGE_SIZE);
+		iov_iter_bvec(&from, ITER_SOURCE, &bv, 1, PAGE_SIZE);
 		init_sync_kiocb(&kiocb, swap_file);
 		kiocb.ki_pos = page_file_offset(page);
 
@@ -362,11 +365,15 @@ int swap_readpage(struct page *page, bool synchronous)
 		ret = mapping->a_ops->readpage(swap_file, page);
 		if (!ret) {
 			trace_android_vh_count_pswpin(sis);
+<<<<<<< HEAD
 #ifdef CONFIG_CONT_PTE_HUGEPAGE
 			count_vm_events(PSWPIN, chp_swapin_nr_pages(page));
 #else
 			count_vm_event(PSWPIN);
 #endif
+=======
+			count_vm_event(PSWPIN);
+>>>>>>> aosp/android12-5.10-lts
 		}
 		goto out;
 	}
@@ -375,9 +382,12 @@ int swap_readpage(struct page *page, bool synchronous)
 		ret = bdev_read_page(sis->bdev, swap_page_sector(page), page);
 		if (!ret) {
 			trace_android_vh_count_pswpin(sis);
+<<<<<<< HEAD
 #ifdef CONFIG_CONT_PTE_HUGEPAGE
 			count_vm_events(PSWPIN, chp_swapin_nr_pages(page));
 #else
+=======
+>>>>>>> aosp/android12-5.10-lts
 			count_vm_event(PSWPIN);
 #endif
 			goto out;
@@ -408,9 +418,12 @@ int swap_readpage(struct page *page, bool synchronous)
 		bio->bi_private = current;
 	}
 	trace_android_vh_count_pswpin(sis);
+<<<<<<< HEAD
 #ifdef CONFIG_CONT_PTE_HUGEPAGE
 	count_vm_events(PSWPIN, thp_nr_pages(page));
 #else
+=======
+>>>>>>> aosp/android12-5.10-lts
 	count_vm_event(PSWPIN);
 #endif
 	bio_get(bio);

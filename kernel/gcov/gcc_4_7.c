@@ -19,7 +19,13 @@
 #include <linux/vmalloc.h>
 #include "gcov.h"
 
+<<<<<<< HEAD
 #if (__GNUC__ >= 14)
+=======
+#if (__GNUC__ >= 15)
+#define GCOV_COUNTERS			10
+#elif (__GNUC__ >= 14)
+>>>>>>> aosp/android12-5.10-lts
 #define GCOV_COUNTERS			9
 #elif (__GNUC__ >= 10)
 #define GCOV_COUNTERS			8

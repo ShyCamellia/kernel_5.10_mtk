@@ -61,11 +61,15 @@ static int z_erofs_create_pcluster_pool(void)
 	return 0;
 }
 
+<<<<<<< HEAD
 #ifdef CONFIG_CONT_PTE_HUGEPAGE
 static struct z_erofs_pcluster *z_erofs_alloc_pcluster(unsigned int nrpages, struct page *page)
 #else
 static struct z_erofs_pcluster *z_erofs_alloc_pcluster(unsigned int nrpages)
 #endif
+=======
+static struct z_erofs_pcluster *z_erofs_alloc_pcluster(unsigned int nrpages)
+>>>>>>> aosp/android12-5.10-lts
 {
 	int i;
 
@@ -76,6 +80,7 @@ static struct z_erofs_pcluster *z_erofs_alloc_pcluster(unsigned int nrpages)
 		if (nrpages > pcs->maxpages)
 			continue;
 
+<<<<<<< HEAD
 #ifdef CONFIG_CONT_PTE_HUGEPAGE
 #if EROFS_IOERROR_INJECTION
 		/* FIXME: trigger page error! */
@@ -85,6 +90,8 @@ static struct z_erofs_pcluster *z_erofs_alloc_pcluster(unsigned int nrpages)
 			return ERR_PTR(-ENOMEM);
 #endif
 #endif
+=======
+>>>>>>> aosp/android12-5.10-lts
 		pcl = kmem_cache_zalloc(pcs->slab, GFP_NOFS);
 		if (!pcl)
 			return ERR_PTR(-ENOMEM);
@@ -631,11 +638,15 @@ static int z_erofs_register_collection(struct z_erofs_collector *clt,
 	int err;
 
 	/* no available pcluster, let's allocate one */
+<<<<<<< HEAD
 #ifdef CONFIG_CONT_PTE_HUGEPAGE
 	pcl = z_erofs_alloc_pcluster(map->m_plen >> PAGE_SHIFT, page);
 #else
 	pcl = z_erofs_alloc_pcluster(map->m_plen >> PAGE_SHIFT);
 #endif
+=======
+	pcl = z_erofs_alloc_pcluster(map->m_plen >> PAGE_SHIFT);
+>>>>>>> aosp/android12-5.10-lts
 	if (IS_ERR(pcl))
 		return PTR_ERR(pcl);
 

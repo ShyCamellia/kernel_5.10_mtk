@@ -39,7 +39,12 @@ enum i40e_vf_states {
 	I40E_VF_STATE_MC_PROMISC,
 	I40E_VF_STATE_UC_PROMISC,
 	I40E_VF_STATE_PRE_ENABLE,
+<<<<<<< HEAD
 	I40E_VF_STATE_RESETTING
+=======
+	I40E_VF_STATE_RESETTING,
+	I40E_VF_STATE_RESOURCES_LOADED,
+>>>>>>> aosp/android12-5.10-lts
 };
 
 /* VF capabilities */

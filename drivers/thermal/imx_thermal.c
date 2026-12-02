@@ -897,12 +897,20 @@ static int __maybe_unused imx_thermal_runtime_resume(struct device *dev)
 	ret = regmap_write(map, socdata->sensor_ctrl + REG_CLR,
 			   socdata->power_down_mask);
 	if (ret)
+<<<<<<< HEAD
 		return ret;
+=======
+		goto disable_clk;
+>>>>>>> aosp/android12-5.10-lts
 
 	ret = regmap_write(map, socdata->sensor_ctrl + REG_SET,
 			   socdata->measure_temp_mask);
 	if (ret)
+<<<<<<< HEAD
 		return ret;
+=======
+		goto disable_clk;
+>>>>>>> aosp/android12-5.10-lts
 
 	/*
 	 * According to the temp sensor designers, it may require up to ~17us
@@ -911,6 +919,14 @@ static int __maybe_unused imx_thermal_runtime_resume(struct device *dev)
 	usleep_range(20, 50);
 
 	return 0;
+<<<<<<< HEAD
+=======
+
+disable_clk:
+	clk_disable_unprepare(data->thermal_clk);
+
+	return ret;
+>>>>>>> aosp/android12-5.10-lts
 }
 
 static const struct dev_pm_ops imx_thermal_pm_ops = {

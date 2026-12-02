@@ -322,6 +322,7 @@ int mt6358_set_mtkaif_calibration_phase(struct snd_soc_component *cmpnt,
 	return 0;
 }
 EXPORT_SYMBOL_GPL(mt6358_set_mtkaif_calibration_phase);
+<<<<<<< HEAD
 
 /* dc trim */
 static int mt6358_get_hpofs_auxadc(struct mt6358_priv *priv)
@@ -342,6 +343,8 @@ static int mt6358_get_hpofs_auxadc(struct mt6358_priv *priv)
 #endif /* #if !IS_ENABLED(CONFIG_FPGA_EARLY_PORTING) */
 	return value;
 }
+=======
+>>>>>>> aosp/android12-5.10-lts
 
 /* dl pga gain */
 static const char *const dl_pga_gain[] = {

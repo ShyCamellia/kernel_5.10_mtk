@@ -53,6 +53,7 @@
 
 #include <trace/events/sched.h>
 
+
 int core_uses_pid;
 unsigned int core_pipe_limit;
 char core_pattern[CORENAME_MAX_SIZE] = "core";
@@ -497,6 +498,8 @@ static void coredump_finish(struct mm_struct *mm, bool core_dumped)
 	spin_unlock_irq(&current->sighand->siglock);
 
 	next = mm->core_state->dumper.next;
+	/* A released thread may exit and be freed before it is woken. */
+	rcu_read_lock();
 	while ((curr = next) != NULL) {
 		next = curr->next;
 		task = curr->task;
@@ -505,9 +508,11 @@ static void coredump_finish(struct mm_struct *mm, bool core_dumped)
 		 * ->task == NULL before we read ->next.
 		 */
 		smp_mb();
+		/* Any wakeup now lets the thread exit, rcu keeps it alive. */
 		curr->task = NULL;
 		wake_up_process(task);
 	}
+	rcu_read_unlock();
 
 	mm->core_state = NULL;
 }
@@ -520,6 +525,7 @@ static bool dump_interrupted(void)
 	 * but then we need to teach dump_write() to restart and clear
 	 * TIF_SIGPENDING.
 	 */
+<<<<<<< HEAD
 #ifdef CONFIG_MTK_AVOID_TRUNCATE_COREDUMP
 	/* avoid coredump truncated */
 	int ret = signal_pending(current);
@@ -533,6 +539,9 @@ static bool dump_interrupted(void)
 #else
 	return fatal_signal_pending(current) || freezing(current);
 #endif
+=======
+	return fatal_signal_pending(current) || freezing(current);
+>>>>>>> aosp/android12-5.10-lts
 }
 
 static void wait_for_dump_helpers(struct file *file)
@@ -573,7 +582,9 @@ static int umh_pipe_setup(struct subprocess_info *info, struct cred *new)
 {
 	struct file *files[2];
 	struct coredump_params *cp = (struct coredump_params *)info->data;
-	int err = create_pipe_files(files, 0);
+	int err;
+
+	err = create_pipe_files(files, 0);
 	if (err)
 		return err;
 
@@ -581,10 +592,13 @@ static int umh_pipe_setup(struct subprocess_info *info, struct cred *new)
 
 	err = replace_fd(0, files[0], 0);
 	fput(files[0]);
+	if (err < 0)
+		return err;
+
 	/* and disallow core files too */
 	current->signal->rlim[RLIMIT_CORE] = (struct rlimit){1, 1};
 
-	return err;
+	return 0;
 }
 
 #ifdef CONFIG_MTK_AVOID_TRUNCATE_COREDUMP

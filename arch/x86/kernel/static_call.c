@@ -41,7 +41,11 @@ static void __ref __static_call_transform(void *insn, enum insn_type type,
 		break;
 
 	case RET:
+<<<<<<< HEAD
 		if (cpu_feature_enabled(X86_FEATURE_RETHUNK))
+=======
+		if (cpu_wants_rethunk_at(insn))
+>>>>>>> aosp/android12-5.10-lts
 			code = text_gen_insn(JMP32_INSN_OPCODE, insn, x86_return_thunk);
 		else
 			code = &retinsn;

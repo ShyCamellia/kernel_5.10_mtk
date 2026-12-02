@@ -191,6 +191,12 @@ static void _wdt_update_timeout(unsigned int t)
 		superio_outb(t >> 8, WDTVALMSB);
 }
 
+/* Internal function, should be called after superio_select(GPIO) */
+static bool _wdt_running(void)
+{
+	return superio_inb(WDTVALLSB) || (max_units > 255 && superio_inb(WDTVALMSB));
+}
+
 static int wdt_update_timeout(unsigned int t)
 {
 	int ret;
@@ -373,6 +379,15 @@ static int __init it87_wdt_init(void)
 		}
 	}
 
+<<<<<<< HEAD
+=======
+	/* wdt already left running by firmware? */
+	if (_wdt_running()) {
+		pr_info("Left running by firmware.\n");
+		set_bit(WDOG_HW_RUNNING, &wdt_dev.status);
+	}
+
+>>>>>>> aosp/android12-5.10-lts
 	superio_exit();
 
 	if (timeout < 1 || timeout > max_units * 60) {

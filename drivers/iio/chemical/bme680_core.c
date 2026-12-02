@@ -548,7 +548,11 @@ static int bme680_wait_for_eoc(struct bme680_data *data)
 	 * + heater duration
 	 */
 	int wait_eoc_us = ((data->oversampling_temp + data->oversampling_press +
+<<<<<<< HEAD
 			   data->oversampling_humid) * 1936) + (477 * 4) +
+=======
+			   data->oversampling_humid) * 1963) + (477 * 4) +
+>>>>>>> aosp/android12-5.10-lts
 			   (477 * 5) + 1000 + (data->heater_dur * 1000);
 
 	usleep_range(wait_eoc_us, wait_eoc_us + 100);

@@ -141,7 +141,13 @@ void tipc_net_finalize_work(struct work_struct *work)
 {
 	struct tipc_net *tn = container_of(work, struct tipc_net, work);
 
+<<<<<<< HEAD
 	tipc_net_finalize(tipc_link_net(tn->bcl), tn->trial_addr);
+=======
+	rtnl_lock();
+	tipc_net_finalize(tipc_link_net(tn->bcl), tn->trial_addr);
+	rtnl_unlock();
+>>>>>>> aosp/android12-5.10-lts
 }
 
 void tipc_net_stop(struct net *net)

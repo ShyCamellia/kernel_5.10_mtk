@@ -437,7 +437,11 @@ static int tbf_change(struct Qdisc *sch, struct nlattr *opt,
 
 	sch_tree_lock(sch);
 	if (child) {
+<<<<<<< HEAD
 		qdisc_tree_flush_backlog(q->qdisc);
+=======
+		qdisc_purge_queue(q->qdisc);
+>>>>>>> aosp/android12-5.10-lts
 		old = q->qdisc;
 		q->qdisc = child;
 	}

@@ -474,7 +474,13 @@ qla2x00_dfs_fce_write(struct file *file, const char __user *buffer,
 		return PTR_ERR(buf);
 	}
 
+<<<<<<< HEAD
 	enable = kstrtoul(buf, 0, 0);
+=======
+	rc = kstrtoul(buf, 0, &enable);
+	if (rc)
+		goto out_free;
+>>>>>>> aosp/android12-5.10-lts
 	rc = count;
 
 	mutex_lock(&ha->fce_mutex);

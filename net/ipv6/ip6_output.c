@@ -118,6 +118,8 @@ static int ip6_finish_output2(struct net *net, struct sock *sk, struct sk_buff *
 
 		if (res != LWTUNNEL_XMIT_CONTINUE)
 			return res;
+		hdr = ipv6_hdr(skb);
+		daddr = &hdr->daddr;
 	}
 
 	rcu_read_lock_bh();
@@ -1263,6 +1265,7 @@ struct dst_entry *ip6_sk_dst_lookup_flow(struct sock *sk, struct flowi6 *fl6,
 }
 EXPORT_SYMBOL_GPL(ip6_sk_dst_lookup_flow);
 
+<<<<<<< HEAD
 /**
  *      ip6_dst_lookup_tunnel - perform route lookup on tunnel
  *      @skb: Packet for which lookup is done
@@ -1331,6 +1334,8 @@ struct dst_entry *ip6_dst_lookup_tunnel(struct sk_buff *skb,
 }
 EXPORT_SYMBOL_GPL(ip6_dst_lookup_tunnel);
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 static inline struct ipv6_opt_hdr *ip6_opt_dup(struct ipv6_opt_hdr *src,
 					       gfp_t gfp)
 {
@@ -1918,7 +1923,12 @@ struct sk_buff *__ip6_make_skb(struct sock *sk,
 		struct inet6_dev *idev = ip6_dst_idev(skb_dst(skb));
 		u8 icmp6_type;
 
+<<<<<<< HEAD
 		if (sk->sk_socket->type == SOCK_RAW && !inet_sk(sk)->hdrincl)
+=======
+		if (sk->sk_socket->type == SOCK_RAW &&
+		    !(fl6->flowi6_flags & FLOWI_FLAG_KNOWN_NH))
+>>>>>>> aosp/android12-5.10-lts
 			icmp6_type = fl6->fl6_icmp_type;
 		else
 			icmp6_type = icmp6_hdr(skb)->icmp6_type;

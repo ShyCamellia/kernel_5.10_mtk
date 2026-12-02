@@ -1178,7 +1178,11 @@ static int nfc_genl_llc_sdreq(struct sk_buff *skb, struct genl_info *info)
 
 		if (rc != 0) {
 			rc = -EINVAL;
+<<<<<<< HEAD
 			goto put_local;
+=======
+			goto free_list;
+>>>>>>> aosp/android12-5.10-lts
 		}
 
 		if (!sdp_attrs[NFC_SDP_ATTR_URI])
@@ -1197,7 +1201,11 @@ static int nfc_genl_llc_sdreq(struct sk_buff *skb, struct genl_info *info)
 		sdreq = nfc_llcp_build_sdreq_tlv(tid, uri, uri_len);
 		if (sdreq == NULL) {
 			rc = -ENOMEM;
+<<<<<<< HEAD
 			goto put_local;
+=======
+			goto free_list;
+>>>>>>> aosp/android12-5.10-lts
 		}
 
 		tlvs_len += sdreq->tlv_len;
@@ -1212,6 +1220,12 @@ static int nfc_genl_llc_sdreq(struct sk_buff *skb, struct genl_info *info)
 
 	rc = nfc_llcp_send_snl_sdreq(local, &sdreq_list, tlvs_len);
 
+<<<<<<< HEAD
+=======
+free_list:
+	nfc_llcp_free_sdp_tlv_list(&sdreq_list);
+
+>>>>>>> aosp/android12-5.10-lts
 put_local:
 	nfc_llcp_local_put(local);
 

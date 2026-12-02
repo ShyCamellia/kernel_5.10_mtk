@@ -1628,7 +1628,7 @@ static int mtk_iommu_set_dev_dma(struct device *dev)
 static int mtk_iommu_attach_device(struct iommu_domain *domain,
 				   struct device *dev)
 {
-	struct mtk_iommu_data *data = dev_iommu_priv_get(dev);
+	struct mtk_iommu_data *data = dev_iommu_priv_get(dev), *frstdata;
 	struct mtk_iommu_domain *dom = to_mtk_domain(domain);
 	struct iommu_fwspec *fwspec = dev_iommu_fwspec_get(dev);
 	struct device *m4udev;
@@ -1649,10 +1649,18 @@ static int mtk_iommu_attach_device(struct iommu_domain *domain,
 	mutex_lock(&init_mutexs[tab_id]);
 
 	if (!dom->data) {
+<<<<<<< HEAD
 		if (mtk_iommu_domain_finalise(dom, data, domid)) {
 			ret = -ENODEV;
 			goto out_unlock;
 		}
+=======
+		/* Data is in the frstdata in sharing pgtable case. */
+		frstdata = mtk_iommu_get_m4u_data();
+
+		if (mtk_iommu_domain_finalise(dom, frstdata, domid))
+			return -ENODEV;
+>>>>>>> aosp/android12-5.10-lts
 		dom->data = data;
 		dom->tab_id = MTK_M4U_TO_TAB(fwspec->ids[0]);
 		pr_info("%s, set mtk_iommu_domain, data:(%d,%d), tab_id:%d\n",
@@ -1660,8 +1668,10 @@ static int mtk_iommu_attach_device(struct iommu_domain *domain,
 			data->plat_data->iommu_id, dom->tab_id);
 	}
 
+	mutex_lock(&data->mutex);
 	if (!data->m4u_dom) { /* Initialize the M4U HW */
 		ret = pm_runtime_resume_and_get(m4udev);
+<<<<<<< HEAD
 		if (ret < 0) {
 			dev_err(data->dev,
 				"%s, PM fail:%d, dom:%d, iommu_dev:(%d,%d), user_dev:%s\n",
@@ -1675,11 +1685,20 @@ static int mtk_iommu_attach_device(struct iommu_domain *domain,
 		 * ex: apu_iommu irq test.
 		 */
 		data->m4u_dom = dom;
+=======
+		if (ret < 0)
+			goto err_unlock;
+
+>>>>>>> aosp/android12-5.10-lts
 		ret = mtk_iommu_hw_init(data);
 		if (ret) {
 			dev_err(data->dev, "HW init fail %d in attach\n", ret);
 			pm_runtime_put(m4udev);
+<<<<<<< HEAD
 			goto out_unlock;
+=======
+			goto err_unlock;
+>>>>>>> aosp/android12-5.10-lts
 		}
 		writel(dom->cfg.arm_v7s_cfg.ttbr & MMU_PT_ADDR_MASK,
 		       data->base + REG_MMU_PT_BASE_ADDR);
@@ -1695,12 +1714,20 @@ static int mtk_iommu_attach_device(struct iommu_domain *domain,
 #endif
 		pm_runtime_put(m4udev);
 	}
+	mutex_unlock(&data->mutex);
 
 	mtk_iommu_config(data, dev, true, domid);
+<<<<<<< HEAD
 	mtk_iommu_set_dev_dma(dev);
 
 out_unlock:
 	mutex_unlock(&init_mutexs[tab_id]);
+=======
+	return 0;
+
+err_unlock:
+	mutex_unlock(&data->mutex);
+>>>>>>> aosp/android12-5.10-lts
 	return ret;
 }
 
@@ -1903,7 +1930,11 @@ static struct iommu_group *mtk_iommu_device_group(struct device *dev)
 	if (domid < 0)
 		return ERR_PTR(domid);
 
+<<<<<<< HEAD
 	mutex_lock(&group_mutexs[domid]);
+=======
+	mutex_lock(&data->mutex);
+>>>>>>> aosp/android12-5.10-lts
 	group = data->m4u_group[domid];
 	if (!group) {
 		pr_info("%s create group, data:(%d,%d)-->(%d,%d), dev:%s, domid:%d\n", __func__,
@@ -1916,8 +1947,12 @@ static struct iommu_group *mtk_iommu_device_group(struct device *dev)
 	} else {
 		iommu_group_ref_get(group);
 	}
+<<<<<<< HEAD
 	mutex_unlock(&group_mutexs[domid]);
 
+=======
+	mutex_unlock(&data->mutex);
+>>>>>>> aosp/android12-5.10-lts
 	return group;
 }
 
@@ -1938,6 +1973,8 @@ static int mtk_iommu_of_xlate(struct device *dev, struct of_phandle_args *args)
 			return -EINVAL;
 
 		dev_iommu_priv_set(dev, platform_get_drvdata(m4updev));
+
+		put_device(&m4updev->dev);
 	}
 
 	return iommu_fwspec_add_ids(dev, args->args, 1);
@@ -2822,6 +2859,7 @@ skip_smi:
 	}
 
 	platform_set_drvdata(pdev, data);
+	mutex_init(&data->mutex);
 
 	ret = iommu_device_sysfs_add(&data->iommu, dev, NULL,
 				     "mtk-iommu.%pa", &ioaddr);
@@ -2927,7 +2965,6 @@ static int mtk_iommu_remove(struct platform_device *pdev)
 
 	list_del(&data->list);
 
-	clk_disable_unprepare(data->bclk);
 	device_link_remove(data->smicomm_dev, &pdev->dev);
 	pm_runtime_disable(&pdev->dev);
 	if (!MTK_IOMMU_HAS_FLAG(data->plat_data, IOMMU_NO_IRQ))

@@ -42,16 +42,20 @@
 
 #include "cma.h"
 
+<<<<<<< HEAD
 #ifdef CONFIG_CONT_PTE_HUGEPAGE
 static DEFINE_MUTEX(cma_mutex);
 DEFINE_SPINLOCK(cont_pte_cma_spinlock);
 #endif
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 extern void lru_cache_disable(void);
 extern void lru_cache_enable(void);
 
 struct cma cma_areas[MAX_CMA_AREAS];
 unsigned cma_area_count;
+static DEFINE_MUTEX(cma_mutex);
 
 phys_addr_t cma_get_base(const struct cma *cma)
 {
@@ -568,6 +572,7 @@ struct page *cma_alloc(struct cma *cma, size_t count, unsigned int align,
 		mutex_unlock(&cma->lock);
 
 		pfn = cma->base_pfn + (bitmap_no << cma->order_per_bit);
+<<<<<<< HEAD
 #ifdef CONFIG_CONT_PTE_HUGEPAGE
 		if (lock)
 			mutex_lock(&cma_mutex);
@@ -577,6 +582,11 @@ struct page *cma_alloc(struct cma *cma, size_t count, unsigned int align,
 		if (lock)
 			mutex_unlock(&cma_mutex);
 #endif
+=======
+		mutex_lock(&cma_mutex);
+		ret = alloc_contig_range(pfn, pfn + count, MIGRATE_CMA, gfp_mask, &info);
+		mutex_unlock(&cma_mutex);
+>>>>>>> aosp/android12-5.10-lts
 		cma_info.nr_migrated += info.nr_migrated;
 		cma_info.nr_reclaimed += info.nr_reclaimed;
 		cma_info.nr_mapped += info.nr_mapped;

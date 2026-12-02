@@ -42,6 +42,10 @@
 #define HPB_LEGACY_CHUNK_HIGH			1
 #define HPB_MULTI_CHUNK_LOW			7
 #define HPB_MULTI_CHUNK_HIGH			255
+<<<<<<< HEAD
+=======
+
+>>>>>>> aosp/android12-5.10-lts
 /* hpb vender defined opcode */
 #define UFSHPB_READ				0xF8
 #define UFSHPB_READ_BUFFER			0xF9
@@ -60,6 +64,10 @@
 #define HPB_SUPPORT_VERSION			0x200
 #define HPB_SUPPORT_LEGACY_VERSION		0x100
 #define HPB_MAJOR_VERSION_MASK			0xFF00
+<<<<<<< HEAD
+=======
+
+>>>>>>> aosp/android12-5.10-lts
 enum UFSHPB_MODE {
 	HPB_HOST_CONTROL,
 	HPB_DEVICE_CONTROL,
@@ -245,6 +253,10 @@ struct ufshpb_lu {
 	int throttle_pre_req;
 	int num_inflight_map_req; /* hold param_lock */
 	spinlock_t param_lock;
+<<<<<<< HEAD
+=======
+
+>>>>>>> aosp/android12-5.10-lts
 	struct list_head lh_pre_req_free;
 	int cur_read_id;
 	int pre_req_min_tr_len;

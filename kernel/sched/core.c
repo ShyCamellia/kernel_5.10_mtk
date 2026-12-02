@@ -3568,7 +3568,7 @@ void sched_post_fork(struct task_struct *p)
 	uclamp_post_fork(p);
 }
 
-unsigned long to_ratio(u64 period, u64 runtime)
+u64 to_ratio(u64 period, u64 runtime)
 {
 	if (runtime == RUNTIME_INF)
 		return BW_UNIT;
@@ -7962,9 +7962,13 @@ void sched_move_task(struct task_struct *tsk)
 	struct rq_flags rf;
 	struct rq *rq;
 
+<<<<<<< HEAD
 #if IS_ENABLED(CONFIG_OPLUS_SCHED_TUNE)
 	schedtune_attach(tsk);
 #endif
+=======
+	trace_android_vh_sched_move_task(tsk);
+>>>>>>> aosp/android12-5.10-lts
 	rq = task_rq_lock(tsk, &rf);
 	update_rq_clock(rq);
 
@@ -8005,9 +8009,13 @@ cpu_cgroup_css_alloc(struct cgroup_subsys_state *parent_css)
 	struct task_group *tg;
 
 	if (!parent) {
+<<<<<<< HEAD
 #if IS_ENABLED(CONFIG_OPLUS_SCHED_TUNE)
 		schedtune_root_alloc();
 #endif
+=======
+		trace_android_vh_cpu_cgroup_css_alloc_early(parent);
+>>>>>>> aosp/android12-5.10-lts
 		/* This is early initialization for the top cgroup */
 		return &root_task_group.css;
 	}
@@ -8015,9 +8023,15 @@ cpu_cgroup_css_alloc(struct cgroup_subsys_state *parent_css)
 	tg = sched_create_group(parent);
 	if (IS_ERR(tg))
 		return ERR_PTR(-ENOMEM);
+<<<<<<< HEAD
 #if IS_ENABLED(CONFIG_OPLUS_SCHED_TUNE)
 	schedtune_alloc(tg, parent_css);
 #endif
+=======
+
+	trace_android_vh_cpu_cgroup_css_alloc(tg, parent_css);
+
+>>>>>>> aosp/android12-5.10-lts
 	return &tg->css;
 }
 
@@ -8058,9 +8072,13 @@ static void cpu_cgroup_css_free(struct cgroup_subsys_state *css)
 	 * Relies on the RCU grace period between css_released() and this.
 	 */
 	sched_free_group(tg);
+<<<<<<< HEAD
 #if IS_ENABLED(CONFIG_OPLUS_SCHED_TUNE)
 	schedtune_free(css);
 #endif
+=======
+	trace_android_vh_cpu_cgroup_css_free(css);
+>>>>>>> aosp/android12-5.10-lts
 }
 
 /*
@@ -8923,7 +8941,7 @@ struct cgroup_subsys cpu_cgrp_subsys = {
 	.early_init	= true,
 	.threaded	= true,
 };
-
+EXPORT_SYMBOL_GPL(cpu_cgrp_subsys);
 #endif	/* CONFIG_CGROUP_SCHED */
 
 void dump_cpu_task(int cpu)

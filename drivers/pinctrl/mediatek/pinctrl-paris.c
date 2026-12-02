@@ -124,14 +124,18 @@ static int mtk_pinconf_get(struct pinctrl_dev *pctldev,
 		err = mtk_hw_get_value(hw, desc, PINCTRL_PIN_REG_SR, &ret);
 		break;
 	case PIN_CONFIG_INPUT_ENABLE:
+<<<<<<< HEAD
 #if IS_ENABLED(CONFIG_PINCTRL_MTK_PARIS)
 	case PIN_CONFIG_OUTPUT_ENABLE:
 #else
+=======
+>>>>>>> aosp/android12-5.10-lts
 		err = mtk_hw_get_value(hw, desc, PINCTRL_PIN_REG_IES, &ret);
 		if (!ret)
 			err = -EINVAL;
 		break;
 	case PIN_CONFIG_OUTPUT:
+<<<<<<< HEAD
 #endif
 		err = mtk_hw_get_value(hw, desc, PINCTRL_PIN_REG_DIR, &ret);
 		if (err)
@@ -155,6 +159,18 @@ static int mtk_pinconf_get(struct pinctrl_dev *pctldev,
 
 		err = mtk_hw_get_value(hw, desc, PINCTRL_PIN_REG_DO, &ret);
 #endif
+=======
+		err = mtk_hw_get_value(hw, desc, PINCTRL_PIN_REG_DIR, &ret);
+		if (err)
+			break;
+
+		if (!ret) {
+			err = -EINVAL;
+			break;
+		}
+
+		err = mtk_hw_get_value(hw, desc, PINCTRL_PIN_REG_DO, &ret);
+>>>>>>> aosp/android12-5.10-lts
 		break;
 	case PIN_CONFIG_INPUT_SCHMITT_ENABLE:
 		err = mtk_hw_get_value(hw, desc, PINCTRL_PIN_REG_DIR, &ret);
@@ -173,6 +189,7 @@ static int mtk_pinconf_get(struct pinctrl_dev *pctldev,
 			err = -EINVAL;
 		break;
 	case PIN_CONFIG_DRIVE_STRENGTH:
+<<<<<<< HEAD
 		if (hw->soc->capability_flags & FLAG_DRIVE_SET_RAW)
 			err = mtk_hw_get_value(hw, desc, PINCTRL_PIN_REG_DRV,
 				       &ret);
@@ -181,6 +198,11 @@ static int mtk_pinconf_get(struct pinctrl_dev *pctldev,
 		else
 			err = -ENOTSUPP;
 
+=======
+		if (!hw->soc->drive_get)
+			break;
+		err = hw->soc->drive_get(hw, desc, &ret);
+>>>>>>> aosp/android12-5.10-lts
 		break;
 	case MTK_PIN_CONFIG_TDSEL:
 	case MTK_PIN_CONFIG_RDSEL:
@@ -236,6 +258,7 @@ static int mtk_pinconf_set(struct pinctrl_dev *pctldev, unsigned int pin,
 		if (!hw->soc->bias_set_combo)
 			break;
 		err = hw->soc->bias_set_combo(hw, desc, 0, arg);
+<<<<<<< HEAD
 #if IS_ENABLED(CONFIG_PINCTRL_MTK_PARIS)
 		break;
 	case PIN_CONFIG_OUTPUT_ENABLE:
@@ -250,10 +273,13 @@ static int mtk_pinconf_set(struct pinctrl_dev *pctldev, unsigned int pin,
 		err = mtk_hw_set_value(hw, desc, PINCTRL_PIN_REG_DIR,
 				       MTK_OUTPUT);
 #endif
+=======
+>>>>>>> aosp/android12-5.10-lts
 		break;
 	case PIN_CONFIG_INPUT_ENABLE:
 		/* regard all non-zero value as enable */
 		err = mtk_hw_set_value(hw, desc, PINCTRL_PIN_REG_IES, !!arg);
+<<<<<<< HEAD
 #if IS_ENABLED(CONFIG_PINCTRL_MTK_PARIS)
 		if (err)
 			break;
@@ -261,6 +287,8 @@ static int mtk_pinconf_set(struct pinctrl_dev *pctldev, unsigned int pin,
 		err = mtk_hw_set_value(hw, desc, PINCTRL_PIN_REG_DIR,
 				       MTK_INPUT);
 #endif
+=======
+>>>>>>> aosp/android12-5.10-lts
 		break;
 	case PIN_CONFIG_SLEW_RATE:
 		/* regard all non-zero value as enable */
@@ -287,6 +315,7 @@ static int mtk_pinconf_set(struct pinctrl_dev *pctldev, unsigned int pin,
 		err = mtk_hw_set_value(hw, desc, PINCTRL_PIN_REG_SMT, !!arg);
 		break;
 	case PIN_CONFIG_DRIVE_STRENGTH:
+<<<<<<< HEAD
 		if (hw->soc->capability_flags & FLAG_DRIVE_SET_RAW)
 			err = mtk_hw_set_value(hw, desc, PINCTRL_PIN_REG_DRV,
 				       arg);
@@ -296,6 +325,11 @@ static int mtk_pinconf_set(struct pinctrl_dev *pctldev, unsigned int pin,
 			err = -ENOTSUPP;
 
 
+=======
+		if (!hw->soc->drive_set)
+			break;
+		err = hw->soc->drive_set(hw, desc, arg);
+>>>>>>> aosp/android12-5.10-lts
 		break;
 	case MTK_PIN_CONFIG_TDSEL:
 	case MTK_PIN_CONFIG_RDSEL:
@@ -597,8 +631,12 @@ static int mtk_hw_get_value_wrap(struct mtk_pinctrl *hw, unsigned int gpio, int 
 ssize_t mtk_pctrl_show_one_pin(struct mtk_pinctrl *hw,
 	unsigned int gpio, char *buf, unsigned int bufLen)
 {
+<<<<<<< HEAD
 	int pullup = 0, pullen = 0, r1 = -1, r0 = -1, len = 0, rsel = -1;
 	int pinmux, val;
+=======
+	int pinmux, pullup = 0, pullen = 0, len = 0, r1 = -1, r0 = -1;
+>>>>>>> aosp/android12-5.10-lts
 	const struct mtk_pin_desc *desc;
 
 	if (gpio >= hw->soc->npins)

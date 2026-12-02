@@ -581,7 +581,11 @@ retry:
 				goto retry;
 			}
 		}
+<<<<<<< HEAD
 		if (!rc) {
+=======
+		if (rc <= 0) {
+>>>>>>> aosp/android12-5.10-lts
 			result = false;
 			goto out;
 		}

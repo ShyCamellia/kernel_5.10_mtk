@@ -41,6 +41,10 @@ struct nfsd_net {
 	struct lock_manager nfsd4_manager;
 	bool grace_ended;
 	time64_t boot_time;
+<<<<<<< HEAD
+=======
+	time64_t boot_time_bt;	/* same instant in CLOCK_BOOTTIME */
+>>>>>>> aosp/android12-5.10-lts
 
 	struct dentry *nfsd_client_dir;
 

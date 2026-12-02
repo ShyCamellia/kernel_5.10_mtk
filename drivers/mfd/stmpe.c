@@ -1494,6 +1494,12 @@ int stmpe_probe(struct stmpe_client_info *ci, enum stmpe_partnum partnum)
 
 int stmpe_remove(struct stmpe *stmpe)
 {
+<<<<<<< HEAD
+=======
+	if (stmpe->domain)
+		irq_domain_remove(stmpe->domain);
+
+>>>>>>> aosp/android12-5.10-lts
 	if (!IS_ERR(stmpe->vio) && regulator_is_enabled(stmpe->vio))
 		regulator_disable(stmpe->vio);
 	if (!IS_ERR(stmpe->vcc) && regulator_is_enabled(stmpe->vcc))

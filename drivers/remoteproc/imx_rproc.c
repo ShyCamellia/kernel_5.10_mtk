@@ -290,9 +290,17 @@ static int imx_rproc_addr_init(struct imx_rproc *priv,
 		if (!node)
 			continue;
 		/* Not map vdevbuffer, vdevring region */
+<<<<<<< HEAD
 		if (!strncmp(node->name, "vdev", strlen("vdev")))
 			continue;
+=======
+		if (!strncmp(node->name, "vdev", strlen("vdev"))) {
+			of_node_put(node);
+			continue;
+		}
+>>>>>>> aosp/android12-5.10-lts
 		err = of_address_to_resource(node, 0, &res);
+		of_node_put(node);
 		if (err) {
 			dev_err(dev, "unable to resolve memory region\n");
 			return err;

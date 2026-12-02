@@ -33,6 +33,7 @@
 #define CREATE_TRACE_POINTS
 #include <trace/events/alarmtimer.h>
 
+<<<<<<< HEAD
 #if IS_ENABLED(CONFIG_MTK_IRQ_MONITOR_DEBUG)
 #include <linux/sched/clock.h>
 #endif
@@ -44,6 +45,10 @@
 #undef CREATE_TRACE_POINTS
 #include <trace/hooks/wakeupbypass.h>
 
+=======
+#undef CREATE_TRACE_POINTS
+#include <trace/hooks/wakeupbypass.h>
+>>>>>>> aosp/android12-5.10-lts
 /**
  * struct alarm_base - Alarm timer bases
  * @lock:		Lock for syncrhonized access to the base
@@ -297,9 +302,12 @@ static int alarmtimer_suspend(struct device *dev)
 	struct rtc_device *rtc;
 	unsigned long flags;
 	struct rtc_time tm;
+<<<<<<< HEAD
 #ifdef CONFIG_ALARMTIMER_DEBUG
 	struct rtc_time time;
 #endif
+=======
+>>>>>>> aosp/android12-5.10-lts
 	int wakeup_bypass_enabled = 0;
 
 	spin_lock_irqsave(&freezer_delta_lock, flags);
@@ -673,7 +681,7 @@ static s64 alarm_timer_forward(struct k_itimer *timr, ktime_t now)
 {
 	struct alarm *alarm = &timr->it.alarm.alarmtimer;
 
-	return alarm_forward(alarm, timr->it_interval, now);
+	return alarm_forward(alarm, now, timr->it_interval);
 }
 
 /**

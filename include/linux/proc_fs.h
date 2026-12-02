@@ -27,6 +27,11 @@ enum {
 
 	PROC_ENTRY_proc_read_iter	= 1U << 1,
 	PROC_ENTRY_proc_compat_ioctl	= 1U << 2,
+<<<<<<< HEAD
+=======
+
+	PROC_ENTRY_FORCE_LOOKUP		= 1U << 7,
+>>>>>>> aosp/android12-5.10-lts
 };
 
 struct proc_ops {

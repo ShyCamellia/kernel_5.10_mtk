@@ -19,7 +19,10 @@ struct binder_transaction;
 struct binder_transaction_data;
 struct binder_work;
 struct binder_buffer;
+<<<<<<< HEAD
 struct rb_node;
+=======
+>>>>>>> aosp/android12-5.10-lts
 #else
 /* struct binder_alloc */
 #include <../drivers/android/binder_alloc.h>
@@ -88,6 +91,7 @@ DECLARE_HOOK(android_vh_binder_proc_transaction_end,
 		struct task_struct *binder_th_task, unsigned int code,
 		bool pending_async, bool sync),
 	TP_ARGS(caller_task, binder_proc_task, binder_th_task, code, pending_async, sync));
+<<<<<<< HEAD
 DECLARE_HOOK(android_vh_binder_proc_transaction_finish,
 	TP_PROTO(struct binder_proc *proc, struct binder_transaction *t,
 		struct task_struct *binder_th_task, bool pending_async, bool sync),
@@ -96,6 +100,8 @@ DECLARE_HOOK(android_vh_binder_select_worklist_ilocked,
 	TP_PROTO(struct list_head **list, struct binder_thread *thread, struct binder_proc *proc,
 	int wait_for_proc_work),
 	TP_ARGS(list, thread, proc, wait_for_proc_work));
+=======
+>>>>>>> aosp/android12-5.10-lts
 DECLARE_HOOK(android_vh_binder_new_ref,
 	TP_PROTO(struct task_struct *proc, uint32_t ref_desc, int node_debug_id),
 	TP_ARGS(proc, ref_desc, node_debug_id));
@@ -125,6 +131,13 @@ DECLARE_HOOK(android_vh_binder_read_done,
 DECLARE_HOOK(android_vh_binder_has_work_ilocked,
 	TP_PROTO(struct binder_thread *thread, bool do_proc_work, int *ret),
 	TP_ARGS(thread, do_proc_work, ret));
+<<<<<<< HEAD
+=======
+DECLARE_HOOK(android_vh_binder_proc_transaction_finish,
+	TP_PROTO(struct binder_proc *proc, struct binder_transaction *t,
+		struct task_struct *binder_th_task, bool pending_async, bool sync),
+	TP_ARGS(proc, t, binder_th_task, pending_async, sync));
+>>>>>>> aosp/android12-5.10-lts
 DECLARE_HOOK(android_vh_alloc_oem_binder_struct,
 	TP_PROTO(struct binder_transaction_data *tr, struct binder_transaction *t,
 		struct binder_proc *proc),
@@ -149,6 +162,7 @@ DECLARE_HOOK(android_vh_binder_buffer_release,
 	TP_PROTO(struct binder_proc *proc, struct binder_thread *thread,
 		struct binder_buffer *buffer, bool has_transaction),
 	TP_ARGS(proc, thread, buffer, has_transaction));
+<<<<<<< HEAD
 DECLARE_HOOK(android_vh_binder_find_desc,
 	TP_PROTO(struct binder_proc *proc, uint32_t *ref_desc,
 		struct rb_node *nd_desc, bool *loop),
@@ -159,6 +173,8 @@ DECLARE_HOOK(android_vh_binder_set_desc_bit,
 DECLARE_HOOK(android_vh_binder_desc_init,
 	TP_PROTO(struct binder_proc *proc),
 	TP_ARGS(proc));
+=======
+>>>>>>> aosp/android12-5.10-lts
 /* macro versions of hooks are no longer required */
 
 #endif /* _TRACE_HOOK_BINDER_H */

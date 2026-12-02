@@ -125,5 +125,8 @@ struct ufs_dev_fix {
  */
 #define UFS_DEVICE_QUIRK_SWAP_L2P_ENTRY_FOR_HPB_READ (1 << 12)
 
+<<<<<<< HEAD
 #define UFS_DEVICE_QUIRK_SAMSUNG_QLC (1 << 13)
+=======
+>>>>>>> aosp/android12-5.10-lts
 #endif /* UFS_QUIRKS_H_ */

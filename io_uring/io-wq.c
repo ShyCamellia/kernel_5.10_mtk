@@ -195,9 +195,18 @@ static void io_worker_cancel_cb(struct io_worker *worker)
 	struct io_wq *wq = wqe->wq;
 
 	atomic_dec(&acct->nr_running);
+<<<<<<< HEAD
 	raw_spin_lock(&worker->wqe->lock);
 	acct->nr_workers--;
 	raw_spin_unlock(&worker->wqe->lock);
+=======
+	/* create_worker_cb() has not reserved a worker slot yet. */
+	if (worker->create_work.func != create_worker_cb) {
+		raw_spin_lock(&worker->wqe->lock);
+		acct->nr_workers--;
+		raw_spin_unlock(&worker->wqe->lock);
+	}
+>>>>>>> aosp/android12-5.10-lts
 	io_worker_ref_put(wq);
 	clear_bit_unlock(0, &worker->create_state);
 	io_worker_release(worker);
@@ -554,7 +563,10 @@ static void io_worker_handle_work(struct io_worker *worker)
 	struct io_wqe_acct *acct = io_wqe_get_acct(worker);
 	struct io_wqe *wqe = worker->wqe;
 	struct io_wq *wq = wqe->wq;
+<<<<<<< HEAD
 	bool do_kill = test_bit(IO_WQ_BIT_EXIT, &wq->state);
+=======
+>>>>>>> aosp/android12-5.10-lts
 
 	do {
 		struct io_wq_work *work;
@@ -578,6 +590,10 @@ get_next:
 
 		/* handle a whole dependent link */
 		do {
+<<<<<<< HEAD
+=======
+			bool do_kill = test_bit(IO_WQ_BIT_EXIT, &wq->state);
+>>>>>>> aosp/android12-5.10-lts
 			struct io_wq_work *next_hashed, *linked;
 			unsigned int hash = io_get_work_hash(work);
 
@@ -1014,7 +1030,12 @@ static inline void io_wqe_remove_pending(struct io_wqe *wqe,
 	if (io_wq_is_hashed(work) && work == wqe->hash_tail[hash]) {
 		if (prev)
 			prev_work = container_of(prev, struct io_wq_work, list);
+<<<<<<< HEAD
 		if (prev_work && io_get_work_hash(prev_work) == hash)
+=======
+		if (prev_work && io_wq_is_hashed(prev_work) &&
+		    io_get_work_hash(prev_work) == hash)
+>>>>>>> aosp/android12-5.10-lts
 			wqe->hash_tail[hash] = prev_work;
 		else
 			wqe->hash_tail[hash] = NULL;
@@ -1228,6 +1249,7 @@ static void io_wq_cancel_tw_create(struct io_wq *wq)
 
 	while ((cb = task_work_cancel_match(wq->task, io_task_work_match, wq)) != NULL) {
 		struct io_worker *worker;
+<<<<<<< HEAD
 
 		worker = container_of(cb, struct io_worker, create_work);
 		io_worker_cancel_cb(worker);
@@ -1236,6 +1258,18 @@ static void io_wq_cancel_tw_create(struct io_wq *wq)
 		 * hence needs freeing.
 		 */
 		if (cb->func == create_worker_cont)
+=======
+		bool free_worker;
+
+		worker = container_of(cb, struct io_worker, create_work);
+		/*
+		 * Only the worker continuation helper has worker allocated and
+		 * hence needs freeing. Save this before dropping its reference.
+		 */
+		free_worker = cb->func == create_worker_cont;
+		io_worker_cancel_cb(worker);
+		if (free_worker)
+>>>>>>> aosp/android12-5.10-lts
 			kfree(worker);
 	}
 }

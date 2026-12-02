@@ -306,12 +306,15 @@ int free_swap_slot(swp_entry_t entry)
 	trace_android_vh_free_swap_slot(entry, cache, &skip);
 	if (skip)
 		return 0;
+<<<<<<< HEAD
 
 #ifdef CONFIG_CONT_PTE_HUGEPAGE
 	/* othereise, basepages can get hugepages' zRAM */
 	if (is_thp_swap(swp_swap_info(entry)))
 		goto direct_free;
 #endif
+=======
+>>>>>>> aosp/android12-5.10-lts
 	if (likely(use_swap_slot_cache && cache->slots_ret)) {
 		spin_lock_irq(&cache->free_lock);
 		/* Swap slots cache may be deactivated before acquiring lock */

@@ -93,7 +93,11 @@ struct system_heap_buffer {
 #define HIGH_ORDER_GFP  (((GFP_HIGHUSER | __GFP_ZERO | __GFP_NOWARN \
 				| __GFP_NORETRY) & ~__GFP_RECLAIM) \
 				| __GFP_COMP)
+<<<<<<< HEAD
 static gfp_t order_flags[] = {HIGH_ORDER_GFP, HIGH_ORDER_GFP, LOW_ORDER_GFP};
+=======
+static gfp_t order_flags[] = {HIGH_ORDER_GFP, MID_ORDER_GFP, LOW_ORDER_GFP};
+>>>>>>> aosp/android12-5.10-lts
 /*
  * The selection of the orders used for allocation (1MB, 64K, 4K) is designed
  * to match with the sizes often found in IOMMUs. Using order 4 pages instead
@@ -1032,6 +1036,7 @@ static struct dma_heap_ops system_uncached_heap_ops = {
 	.allocate = uncached_heap_not_initialized,
 };
 
+<<<<<<< HEAD
 static struct dma_heap_ops mtk_mm_uncached_heap_ops = {
 	/* After system_heap_create is complete, we will swap this */
 	.allocate = uncached_heap_not_initialized,
@@ -1103,6 +1108,8 @@ static struct mtk_heap_priv_info system_heap_priv = {
 	.buf_priv_dump = system_heap_buf_priv_dump,
 };
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 static int set_heap_dev_dma(struct device *heap_dev)
 {
 	int err = 0;
@@ -1130,6 +1137,7 @@ static int set_heap_dev_dma(struct device *heap_dev)
 	return 0;
 }
 
+<<<<<<< HEAD
 #if IS_ENABLED(CONFIG_OPLUS_FEATURE_MM_OSVELTE)
 long read_dmabuf_usage(enum mtrack_subtype type)
 {
@@ -1152,6 +1160,8 @@ static struct mtrack_debugger mtk_dmabuf_debugger = {
 };
 #endif /* CONFIG_OPLUS_FEATURE_MM_OSVELTE */
 
+=======
+>>>>>>> aosp/android12-5.10-lts
 static int system_heap_create(void)
 {
 	struct dma_heap_export_info exp_info;

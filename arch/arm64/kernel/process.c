@@ -618,6 +618,7 @@ out:
 	return ret;
 }
 EXPORT_SYMBOL_GPL(get_wchan);
+<<<<<<< HEAD
 
 unsigned long get_backtrace(struct task_struct *p, int i)
 {
@@ -651,6 +652,8 @@ out:
         put_task_stack(p);
         return ret;
 }
+=======
+>>>>>>> aosp/android12-5.10-lts
 
 unsigned long arch_align_stack(unsigned long sp)
 {

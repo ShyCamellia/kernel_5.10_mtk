@@ -20,7 +20,11 @@ int load_certificate_list(const u8 cert_list[],
 		 */
 		if (end - p < 4)
 			goto dodgy_cert;
+<<<<<<< HEAD
 		if (p[0] != 0x30 &&
+=======
+		if (p[0] != 0x30 ||
+>>>>>>> aosp/android12-5.10-lts
 		    p[1] != 0x82)
 			goto dodgy_cert;
 		plen = (p[2] << 8) | p[3];
