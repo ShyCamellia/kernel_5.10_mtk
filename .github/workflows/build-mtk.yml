@@ -1,0 +1,102 @@
+name: build-mtk
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  MODULES_REPO: https://github.com/OnePlusOSS/android_kernel_modules_oneplus_mt6983
+  MODULES_REF: oneplus/mt6983_t_13.0_oneplus_ace_2v
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: AOSP_5.10
+          fetch-depth: 1
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential bc bison flex libssl-dev libelf-dev zip git
+
+      - name: Fetch clang 12 (AOSP r416183b)
+        run: |
+          git clone --depth 1 --filter=blob:none --no-checkout -b android12-release \
+            https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86 /tmp/clang-prebuilt
+          cd /tmp/clang-prebuilt
+          git sparse-checkout init --cone
+          git sparse-checkout set clang-r416183b
+          git checkout
+          ls -la clang-r416183b/bin/clang
+          TINFO=$(ldconfig -p | awk '/libtinfo.so.6/{print $NF; exit}')
+          if [ -n "$TINFO" ]; then sudo ln -sf "$TINFO" /usr/lib/x86_64-linux-gnu/libtinfo.so.5; fi
+          echo "/tmp/clang-prebuilt/clang-r416183b/bin" >> "$GITHUB_PATH"
+          /tmp/clang-prebuilt/clang-r416183b/bin/clang --version
+
+      - name: Clone modules
+        run: |
+          git clone --filter=blob:none "$MODULES_REPO" vendor_modules
+          git -C vendor_modules checkout "$MODULES_REF"
+          echo "MODULES_SHA=$(git -C vendor_modules rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "resolved modules SHA: $(git -C vendor_modules rev-parse HEAD)"
+          echo "=== module source dirs (dirs with Makefile/Kbuild) ==="
+          find vendor_modules -type f \( -name Makefile -o -name Kbuild \) | sed 's#/[^/]*$##' | sort -u
+
+      - name: Configure
+        run: |
+          make ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- mgk_64_k510_defconfig
+
+      - name: Build Image
+        run: |
+          make ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- -j"$(nproc)" Image
+
+      - name: Build modules
+        run: |
+          make ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- modules_prepare
+          set +e
+          for d in $(find vendor_modules -type f \( -name Makefile -o -name Kbuild \) | sed 's#/[^/]*$##' | sort -u); do
+            echo "=== module: $d ==="
+            make ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- M="$d" modules || echo "WARN: failed $d"
+          done
+          echo "=== built .ko ==="
+          find vendor_modules -name '*.ko' | sort | head -n 100
+
+      - name: Package AnyKernel3
+        run: |
+          set -e
+          VERSION=$(awk '/^SUBLEVEL/{print $3}' Makefile)
+          git clone --depth 1 https://github.com/osm0sis/AnyKernel3.git anykernel3
+          cd anykernel3
+          rm -rf .git
+          cp ../arch/arm64/boot/Image ./Image
+          mkdir -p ./modules
+          find ../vendor_modules -name '*.ko' -exec cp --parents {} ./modules/ \; 2>/dev/null || true
+          sed -i "s|^kernel.string=.*|kernel.string=kernel_5.10_oneplus_mt6983 (Linux 5.10.${VERSION})|" anykernel.sh
+          sed -i "s|^do.devicecheck=.*|do.devicecheck=0|" anykernel.sh
+          sed -i "s|^device.name1=.*|device.name1=PHP110|" anykernel.sh
+          sed -i "s|^BLOCK=.*|BLOCK=boot;|" anykernel.sh
+          sed -i "s|^IS_SLOT_DEVICE=.*|IS_SLOT_DEVICE=auto;|" anykernel.sh
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+          echo "=== .ko in package ==="
+          find ./modules -name '*.ko' | wc -l
+
+      - name: Upload AK3
+        uses: actions/upload-artifact@v7
+        with:
+          name: AK3-kernel_5.10_oneplus_mt6983-5.10.${{ env.VERSION }}-modules-${{ env.MODULES_SHA }}
+          path: anykernel3/*
+          if-no-files-found: error
+
+      - name: Show result
+        if: always()
+        run: |
+          echo "MODULES_SHA=$MODULES_SHA"
+          ls -lh arch/arm64/boot/Image 2>/dev/null || echo "no Image"
+          ls -lh anykernel3/Image 2>/dev/null || true
