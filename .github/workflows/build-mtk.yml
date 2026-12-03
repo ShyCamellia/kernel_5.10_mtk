@@ -8,7 +8,7 @@ permissions:
 
 env:
   MODULES_REPO: https://github.com/OnePlusOSS/android_kernel_modules_oneplus_mt6983
-  MODULES_REF: oneplus/mt6983_t_13.0_oneplus_ace_2v
+  MODULES_REF: oneplus/mt6983_b_16.0.0_ace_2v
 
 jobs:
   build:
